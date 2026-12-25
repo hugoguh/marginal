@@ -1,4 +1,4 @@
-# <img src="assets/icon-180.png" width="32" height="32" alt=""> Marginal
+# <img src="assets/icon-readme.png" width="32" height="32" alt=""> Marginal
 
 A satirical browser game. You are on foot, the bakery is about to close, and the sidewalk belongs to parked cars, council signs and whoever designed it.
 

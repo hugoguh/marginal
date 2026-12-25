@@ -1,4 +1,4 @@
-# <img src="assets/icon-180.png" width="32" height="32" alt=""> Marginal
+# <img src="assets/icon-readme.png" width="32" height="32" alt=""> Marginal
 
 Um jogo satírico para o navegador. Vais a pé, a padaria está quase a fechar, e o passeio é dos carros estacionados, dos sinais da câmara/junta e de quem o desenhou.
 
