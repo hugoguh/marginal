@@ -1,5 +1,9 @@
 name: tests
-on: [push, pull_request]
+# pushes only on main, so that a branch with a pull request is not tested twice
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
