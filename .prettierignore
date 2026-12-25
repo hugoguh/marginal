@@ -1,0 +1,5 @@
+vendor
+assets
+*.md
+package.json
+package-lock.json

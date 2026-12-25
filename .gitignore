@@ -1,0 +1,26 @@
+node_modules/
+.DS_Store
+# Never commit photos of real streets: plates, faces and locations.
+*.jpg
+*.jpeg
+*.heic
+*.JPG
+*.JPEG
+*.HEIC
+*.webp
+*.mov
+*.mp4
+
+# PyCharm and other JetBrains editors
+.idea/
+
+# private notes, never in the public repo
+HANDOFF.md
+
+# local settings, secrets and test output
+.vscode/
+.claude/
+.env
+*.log
+test-results/
+playwright-report/

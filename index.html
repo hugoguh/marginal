@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Marginal</title>
+    <meta name="description" content="A satirical game about 140 meters of sidewalk. Um jogo satírico sobre 140 metros de passeio." />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#20223A" />
+    <meta property="og:title" content="Marginal" />
+    <meta property="og:description" content="In the middle of the way there was a car. A satirical game about 140 meters of sidewalk." />
+    <!-- full addresses, or shared links show no picture. Change them if you publish your own copy -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hugoguh.github.io/marginal/" />
+    <meta property="og:image" content="https://hugoguh.github.io/marginal/assets/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/icon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <!-- the name under the icon on a phone; it has room for about eleven letters -->
+    <meta name="apple-mobile-web-app-title" content="Marginal" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-screen="load">
+    <canvas id="view" tabindex="-1" aria-label="Marginal"></canvas>
+    <div id="touch" aria-hidden="true"><i></i></div>
+
+    <main>
+      <section id="load" class="screen"><p data-t="loading"></p></section>
+
+      <section id="title" class="screen">
+        <div class="logo">
+          <h1><img id="name" src="assets/title.png" alt="Marginal" /></h1>
+        </div>
+        <div class="foot">
+          <div class="row">
+            <button class="big gold" id="bPlay" data-t="play"></button><button class="big" id="bHow" data-t="how"></button
+            ><button class="big" id="bLang"></button>
+          </div>
+          <p class="fine" data-t="fiction"></p>
+        </div>
+      </section>
+
+      <section id="choose" class="screen">
+        <div class="panel wide">
+          <header>
+            <div>
+              <h2 data-t="choose"></h2>
+              <p data-t="chooseSub"></p>
+            </div>
+            <button id="bBack" data-t="back"></button>
+          </header>
+          <fieldset id="errand">
+            <legend data-t="errand"></legend>
+            <div id="goals"></div>
+          </fieldset>
+          <div id="cards"></div>
+        </div>
+      </section>
+
+      <section id="hud" aria-label="Marginal">
+        <div class="panel me">
+          <img id="face" alt="" />
+          <div>
+            <b id="who"></b>
+            <p class="meter">
+              <span data-t="patience"></span><i class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="pat"></i></i>
+            </p>
+            <p class="meter">
+              <span data-t="power"></span><i class="bar pw" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="chg"></i></i>
+            </p>
+          </div>
+        </div>
+        <div class="panel info">
+          <div class="clock"><b id="clock"></b><span id="closes"></span></div>
+          <div class="clock"><b id="dist"></b><span data-t="left"></span></div>
+        </div>
+        <div class="tools">
+          <button id="bView"></button><button id="bCliff" aria-pressed="false" data-t="cliff"></button
+          ><button id="bSound" aria-pressed="true" class="ic">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9z" />
+              <path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12" />
+              <path class="off" d="M16 9l5 6M21 9l-5 6" />
+            </svg></button
+          ><button id="bPause" class="ic">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+          </button>
+        </div>
+        <div id="gap" class="panel"><b></b><span></span></div>
+        <div id="plank" class="panel">
+          <i class="meter-bar"><u></u></i><span></span>
+        </div>
+        <div id="phone" class="panel">
+          <b></b>
+          <p></p>
+          <ol>
+            <li></li>
+            <li></li>
+            <li></li>
+          </ol>
+        </div>
+        <p id="say" class="panel" role="status" aria-live="polite"></p>
+        <div id="acts"></div>
+      </section>
+
+      <section id="end" class="screen">
+        <div class="panel mid">
+          <h2 id="eT"></h2>
+          <p id="eS"></p>
+          <p id="eTitle"></p>
+          <dl id="eD"></dl>
+          <div class="row">
+            <button class="gold" id="bAgain" data-t="again"></button><button id="bSame" data-t="same"></button
+            ><button id="bWho" data-t="someone"></button><button id="bShare" data-t="share"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="dPause" aria-labelledby="dPauseT">
+      <h2 id="dPauseT" data-t="paused"></h2>
+      <label class="ck"><input type="checkbox" id="oSteady" /><span data-t="steady"></span></label
+      ><label class="ck"><input type="checkbox" id="oUntimed" /><span data-t="untimed"></span></label
+      ><label class="ck"><input type="checkbox" id="oCalm" /><span data-t="calm"></span></label>
+      <div class="keys"></div>
+      <div class="row">
+        <button class="gold" id="bResume" data-t="resume"></button><button id="bRestart" data-t="restart"></button
+        ><button id="bSwap" data-t="someone"></button><button id="bQuit" data-t="quit"></button>
+      </div>
+    </dialog>
+    <dialog id="dHow" aria-labelledby="dHowT">
+      <h2 id="dHowT" data-t="how"></h2>
+      <ol id="howto"></ol>
+      <div class="keys"></div>
+      <p data-t="touchhow"></p>
+      <div class="row"><button class="gold" data-close data-t="back"></button></div>
+    </dialog>
+    <dialog id="dCard" aria-labelledby="cardText">
+      <img id="cardImg" alt="" />
+      <p id="cardText"></p>
+      <p class="fine" data-t="savehow"></p>
+      <div class="row"><button class="gold" id="bCardCopy"></button><button data-close data-t="back"></button></div>
+    </dialog>
+
+    <noscript>This game needs JavaScript. / Este jogo precisa de JavaScript.</noscript>
+    <!-- three.js is a classic script, so it is ready before the module runs -->
+    <script src="vendor/three.min.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+/* The numbers that decide how the game feels. Distances in meters, times in seconds, patience from 0 to 100. */
+export const TUNE = {
+  start: 70,
+  time: 180,
+  length: 128,
+  wall: -2.6,
+  dt: 1 / 60,
+  drain: { idle: 0.25, road: 3, phone: 0.6 },
+  hurt: { bump: 2, door: 5, traffic: 16, fall: 14, curb: 1 },
+  gain: { crown: 6, kingInUniform: 10, visit: 8, towed: 12, power: 14, favor: 12, pastry: 9, squeeze: 3, stone: 3 },
+  /* power, in points a second */
+  charge: { vip: 9, others: 0.6, start: 60, vipStart: 100, scratch: 25 },
+  chargePerCrown: 34,
+  reach: 2.4,
+  police: [0.6, 0.35, 0.15],
+  ring: 2.1,
+  lock: { crown: 1.0, favor: 3.9, sign: 3.4 },
+  visit: 3.0,
+  bill: 8,
+  lane: [
+    { z: 1.75, dir: -1 },
+    { z: 5.2, dir: 1 },
+  ],
+  trafficSpeed: 9.5,
+  /* good things in a row, each within so many seconds of the last one, score more and more */
+  streak: { within: 9, points: 15 },
+  /* seconds between cars: at least, and up to this much more */
+  trafficEvery: { least: 2.6, more: 3.2 },
+  plank: 2.6,
+  /* points. narrowFrom: gaps below this many centimeters count */
+  score: { win: 500, secondLeft: 3, meter: 4, crown: 60, patience: 3, narrowFrom: 120, narrowCm: 3, roadSecond: 4, bill: 20 },
+  /* where the sidewalk stops: from how far you can report it, and how far before it the sign goes */
+  deadEnd: 9.5,
+  endSign: 7.1,
+};
+/* half length and half width of a car */
+export const CAR = { hx: 2.05, hz: 0.93 };
+/* a pickup, longer and wider than any parking space in town */
+export const PICKUP = { hx: 3.1, hz: 1.02 };
+
+/* half length and half width of the council's sign, and where it stands */
+export const SIGN = { hx: 0.27, hz: 0.475, z: -1.36 };

@@ -1,0 +1,540 @@
+/* How the game behaves. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bare, buildStreet, create, reachable, run } from './helpers.js';
+import { CHARACTERS } from '../src/content/characters/index.js';
+import { PROPS } from '../src/content/props.js';
+import { BLOCKS } from '../src/content/blocks.js';
+import { EVENTS } from '../src/rules/events.js';
+
+const forward = { x: 1, z: 0 };
+/* a house that leaves 55 cm of sidewalk */
+function narrow() {
+  const S = bare();
+  S.cars = [];
+  S.shopX = 60;
+  S.segs = [
+    { k: 'house', x0: -20, x1: 5, z: -2.6 },
+    { k: 'jut', x0: 5, x1: 13, z: -0.55 },
+    { k: 'house', x0: 13, x1: 200, z: -2.6 },
+  ];
+  return S;
+}
+
+test('a car on the sidewalk stops you', () => {
+  const G = create({ who: 'child', street: bare() });
+  run(G, forward, 5);
+  assert.ok(G.x < 6 - 2.05);
+});
+
+test('crowning works once per car, does no damage and charges the power', () => {
+  const G = create({ who: 'elder', street: bare() });
+  run(G, forward, 5);
+  const before = G.charge;
+  assert.ok(G.act('crown'));
+  run(G, null, 1.2);
+  assert.ok(!G.act('crown'));
+  assert.equal(G.crowns, 1);
+  assert.ok(G.charge > before + 30);
+  assert.equal(G.S.cars[0].state, 'solid');
+});
+
+test('wheels cannot leave or climb the curb, except at a ramp', () => {
+  let G = create({ who: 'chair', street: bare() });
+  G.x = 3;
+  run(G, { x: 0, z: 1 }, 2);
+  assert.ok(!G.onRoad);
+  G = create({ who: 'chair', street: bare() });
+  G.x = 1;
+  run(G, { x: 0, z: 1 }, 1);
+  assert.ok(G.onRoad);
+  G.x = 3;
+  run(G, { x: 0, z: -1 }, 0.8);
+  assert.ok(G.onRoad);
+});
+
+test('the police always act for the judge', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const G = create({ who: 'judge', seed, street: bare() });
+    run(G, forward, 4);
+    assert.ok(G.act('call'));
+    run(G, null, 7);
+    assert.notEqual(G.S.cars[0].state, 'solid');
+  }
+});
+
+test('the police tow a car for everybody else about 3 times in 100', () => {
+  const N = 3000;
+  let towed = 0;
+  for (let seed = 1; seed <= N; seed++) {
+    const G = create({ who: 'child', seed, street: bare() });
+    Object.assign(G, { x: 3.6, calls: 5, patience: 100 });
+    G.act('call');
+    run(G, null, 7);
+    if (G.S.cars[0].state !== 'solid') towed++;
+  }
+  assert.ok(towed / N > 0.018 && towed / N < 0.05, `got ${towed / N}`);
+});
+
+test('reporting a sign adds a sign', () => {
+  const S = bare();
+  S.cars = [];
+  S.signs = [{ id: 9, x: 5, z: -1.36, hx: 0.27, hz: 0.475, big: true, state: 'solid' }];
+  const G = create({ who: 'elder', street: S });
+  G.x = 3.6;
+  assert.ok(G.act('call'));
+  run(G, null, 7);
+  assert.equal(S.signs.length, 2);
+  assert.equal(G.tickets, 1);
+});
+
+test('patience at zero buys a car, and the shop closes on time', () => {
+  let G = create({ who: 'child', street: bare() });
+  G.patience = 0.1;
+  run(G, null, 2);
+  assert.equal(G.over, 'snap');
+  G = create({ who: 'child', street: bare() });
+  G.left = 0.5;
+  run(G, null, 1);
+  assert.equal(G.over, 'closed');
+});
+
+test('traffic puts you back on the sidewalk', () => {
+  const G = create({ who: 'child', seed: 2, street: bare() });
+  let hit = false;
+  for (let k = 0; k < 60 * 25 && !hit; k++) {
+    G.patience = 90;
+    G.step({ x: 0, z: G.z < 1.7 ? 1 : 0 }, 1 / 60);
+    hit = G.take().some((e) => e.t === 'hit');
+  }
+  assert.ok(hit);
+  assert.ok(G.z <= 0.3);
+});
+
+test('Santa does not fit the narrow part, so he goes through the house', () => {
+  const G = create({ who: 'santa', street: narrow() });
+  run(G, forward, 4);
+  assert.ok(G.x < 5);
+  assert.ok(G.act('enter'));
+  assert.ok(run(G, null, 3.6).some((e) => e.t === 'leave'));
+  assert.ok(G.x > 13);
+});
+
+test('there is a step at the door, so wheels stay outside', () => {
+  const G = create({ who: 'chair', street: narrow() });
+  run(G, forward, 3);
+  assert.ok(G.act('enter'));
+  assert.ok(run(G, null, 4).some((e) => e.t === 'step'));
+  assert.ok(G.x < 5);
+});
+
+test('in a tight gap the car gets a scratch, and you pay for the paint, once for each car', () => {
+  /* z of the car, and how far from it you walk */
+  const pass = (who, z, away) => {
+    const S = bare();
+    Object.assign(S.cars[0], { x: 9, z });
+    const G = create({ who, street: S, steady: true });
+    G.z = z - 0.93 - G.W.hz - away;
+    G.patience = 95;
+    const bills = run(G, forward, 6).filter((e) => e.t === 'scratch').length;
+    assert.ok(G.x > 9, `${who} did not get past`);
+    assert.equal(G.bills, bills);
+    return bills;
+  };
+  for (const who of ['chair', 'parent', 'bike']) {
+    assert.equal(pass(who, -0.6, 0.05), 1, `${who}, tight`);
+    assert.equal(pass(who, -0.6, 0.28), 0, `${who}, tight but keeping to the wall`);
+    assert.equal(pass(who, 0.6, 0.05), 0, `${who}, with room to spare`);
+  }
+  assert.equal(pass('child', -0.6, 0.05), 0, 'on foot');
+});
+
+test('two powers take turns', () => {
+  const S = bare();
+  S.cars.push({ ...S.cars[0], id: 2, x: 30 });
+  const G = create({ who: 'elder', street: S, untimed: true }),
+    turns = [];
+  for (const x of [3.4, 27.4]) {
+    G.x = x;
+    G.charge = 100;
+    assert.ok(G.act('power'));
+    turns.push(
+      ...run(G, null, 5)
+        .filter((e) => e.t === 'power')
+        .map((e) => e.turn),
+    );
+  }
+  assert.deepEqual(turns, [0, 1]);
+});
+
+test('the bicycle is a little quicker than walking, and stops when asked', () => {
+  const measure = (who) => {
+    const S = bare();
+    S.cars = [];
+    const G = create({ who, street: S });
+    run(G, forward, 3);
+    const x = G.x;
+    run(G, null, 1.5);
+    return { far: x, slide: G.x - x };
+  };
+  const bike = measure('bike'),
+    child = measure('child');
+  assert.ok(bike.far > child.far + 0.5 && bike.slide < 0.5);
+});
+
+test('good things in quick succession make a streak, and an accident ends it', () => {
+  const S = bare();
+  S.cars = [];
+  S.pastries = [2, 3, 4].map((x, i) => ({ id: 50 + i, x, z: -1.3, got: false }));
+  const G = create({ who: 'child', street: S });
+  const events = run(G, forward, 2.5);
+  assert.deepEqual(
+    events.filter((e) => e.t === 'streak').map((e) => e.n),
+    [2, 3],
+  );
+  assert.ok(G.bonus > 0 && G.bestStreak === 3);
+});
+
+test('a car in a real parking space can be crowned and reported too', () => {
+  const S = bare();
+  S.cars[0].legal = true;
+  const G = create({ who: 'child', street: S });
+  run(G, forward, 5);
+  assert.ok(G.can().crown && G.can().call);
+  G.act('crown');
+  assert.equal(G.take().find((e) => e.t === 'crown').kind, 'legal');
+});
+
+/* a bug from December 2026: people got stuck next to things that no button could do anything about */
+for (const { id: who } of CHARACTERS)
+  test(`${who}: stuck behind a car, a sign or a post, there is always a button that works`, () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const G = create({ who, street: buildStreet(seed), untimed: true });
+      let still = 0,
+        last = G.x;
+      while (still < 40 && !G.over) {
+        G.patience = 90;
+        G.step(forward);
+        G.take();
+        still = Math.abs(G.x - last) < 1e-4 ? still + 1 : 0;
+        last = G.x;
+      }
+      if (G.over) continue;
+      const front = G.x + G.W.ox + G.W.hx,
+        block = G.solids().find((b) => b.k !== 'door' && Math.abs(b.x - b.hx - front) < 0.1 && Math.abs(b.z - G.z) < b.hz + G.W.hz);
+      /* flowers have a right to be here, and there is room around them */
+      if (!block || (block.k === 'post' && PROPS[block.ref.k].belongs)) continue;
+      const can = G.can();
+      assert.ok(can.call, `street ${seed}: no call next to a ${block.k}`);
+      if (block.k === 'car') assert.ok(can.crown, `street ${seed}: no crown next to a car`);
+      assert.ok(G.act(block.k === 'car' ? 'crown' : 'call'));
+    }
+  });
+
+/* more of the same family: things that leave you waiting for nothing */
+for (const { id: who } of CHARACTERS) {
+  test(`${who}: every button works, ends, and gives the buttons back`, () => {
+    for (const name of ['crown', 'power', 'call', 'favor']) {
+      const G = create({ who, street: bare(), untimed: true, steady: true });
+      run(G, forward, 5);
+      G.charge = 100;
+      G.patience = 95;
+      assert.ok(G.act(name), `${name} did nothing`);
+      run(G, null, 9);
+      assert.ok(!G.lock && !G.phone && !G.over, `${name} never ended`);
+      if (name === 'power' || name === 'favor') {
+        run(G, forward, 4);
+        assert.ok(G.x > 8, `the way is still closed after ${name}`);
+      }
+    }
+  });
+
+  test(`${who}: a door always lets you go in the end`, () => {
+    const S = bare();
+    S.cars = [];
+    S.doors = [{ x: 6, z: -2.6, reach: 1.25, hx: 0.12, period: 5, phase: 0, open: 0 }];
+    const G = create({ who, street: S, untimed: true, steady: true });
+    for (let s = 0; s < 20; s++) {
+      G.patience = 95;
+      run(G, forward, 1);
+    }
+    assert.ok(G.x > 8);
+  });
+}
+
+test('a post beside you is no reason to call, a post in front of you is', () => {
+  const S = bare();
+  S.cars = [];
+  S.posts = [{ x: 4, z: -0.15, hx: 0.1, hz: 0.1, k: 'bollard' }];
+  const G = create({ who: 'walker', street: S });
+  Object.assign(G, { x: 3, z: -1.6 });
+  assert.ok(!G.can().call);
+  G.z = -0.3;
+  assert.ok(G.can().call);
+});
+
+test('a button that does nothing says why', () => {
+  const G = create({ who: 'chair', street: bare() });
+  G.x = -8;
+  const why = (name) => {
+    assert.ok(!G.act(name));
+    return G.take().map((e) => e.why);
+  };
+  assert.deepEqual(why('crown'), ['noking']);
+  assert.deepEqual(why('power'), ['charging']);
+  assert.deepEqual(why('call'), ['nothing']);
+  assert.deepEqual(why('favor'), ['nofavor']);
+});
+
+test('complain about a car at a crosswalk, and they remove the crosswalk', () => {
+  const street = () => {
+    const S = bare();
+    S.cars[0].kind = 'painted';
+    S.crossings = [6, 90];
+    return S;
+  };
+  let G = create({ who: 'child', street: street() });
+  G.x = 3.6;
+  assert.ok(G.act('call'));
+  assert.ok(run(G, null, 7).some((e) => e.t === 'unpainted'));
+  assert.deepEqual(G.S.crossings, [90]);
+  assert.equal(G.S.cars[0].state, 'solid');
+  G = create({ who: 'judge', street: street() });
+  G.x = 3.6;
+  assert.ok(G.act('call'));
+  run(G, null, 7);
+  assert.equal(G.S.cars[0].state, 'leaving');
+});
+
+test('report that the sidewalk ends, and the council puts up a sign that says so', () => {
+  const start = (who, x, noCar) => {
+    const S = buildStreet(4, 'bakery', Array(3).fill('deadend')),
+      car = S.cars.find((c) => c.kind === 'end');
+    if (noCar) S.cars = S.cars.filter((c) => c !== car);
+    const G = create({ who, street: S, steady: true });
+    G.x = car.x + x;
+    G.z = -1.2;
+    return { G, S, car, end: S.ends[0] };
+  };
+  for (const { id } of CHARACTERS)
+    for (const [x, noCar] of [
+      [-3.4, false],
+      [-3.9, false],
+      [-2, true],
+    ]) {
+      const { G, S, car, end } = start(id, x, noCar);
+      assert.ok(G.act('call'), id);
+      assert.equal(G.phone.to, 'end');
+      const events = run(G, null, 7),
+        sign = S.signs.find((s) => s.says === 'end');
+      assert.ok(events.some((e) => e.t === 'deadend') && sign && end.reported, id);
+      assert.ok(
+        sign.x < end.x && !(Math.abs(G.x + G.W.ox - sign.x) < G.W.hx + sign.hx && Math.abs(G.z - sign.z) < G.W.hz + sign.hz),
+        `${id} is inside the sign`,
+      );
+      if (!noCar) assert.equal(car.state === 'solid', id !== 'judge', id);
+      /* once is enough: the next call is about the car, or the sign */
+      G.act('call');
+      if (G.phone) assert.notEqual(G.phone.to, 'end');
+      /* nobody may be locked in by it */
+      assert.ok(reachable(id, S).ok, `${id} cannot go on`);
+    }
+});
+
+/* a bug from December 2026: the warning about a sign came after the sign, where it warned nobody */
+test('a sign about a sign stands before it, in view, and everybody can still pass', () => {
+  for (const { id } of CHARACTERS.filter((c) => c.id !== 'judge'))
+    for (let seed = 1; seed <= 12; seed++) {
+      const S = buildStreet(seed, 'bakery', ['half', 'sign', 'full']),
+        old = S.signs[0],
+        G = create({ who: id, street: S, steady: true });
+      G.x = old.x - old.hx - G.W.hx - G.W.ox - 0.3;
+      G.z = -1.36;
+      assert.ok(G.can().tip && G.can().callTo === 'council');
+      assert.ok(G.act('call'));
+      assert.ok(!G.can().tip, 'the hint should stop once you call');
+      run(G, null, 7);
+      const added = S.signs.at(-1),
+        name = `${id}, street ${seed}`;
+      assert.ok(added !== old && added.n && added.x < old.x && added.x > old.x - 9, name);
+      assert.ok(G.x + G.W.ox + G.W.hx < added.x - added.hx, `${name}: not in front of the new sign`);
+      assert.ok(
+        G.solids().every((b) => b.k === 'door' || Math.abs(b.x - G.x - G.W.ox) >= b.hx + G.W.hx || Math.abs(b.z - G.z) >= b.hz + G.W.hz),
+        name,
+      );
+      assert.ok(reachable(id, S).ok, `${name}: no way through`);
+    }
+});
+
+test('the clock and your patience wait while a sign comes down', () => {
+  const S = bare();
+  S.cars = [];
+  S.signs = [{ id: 9, x: 5, z: -1.36, hx: 0.27, hz: 0.475, big: true, state: 'solid' }];
+  const G = create({ who: 'elder', street: S });
+  G.x = 3.6;
+  G.act('call');
+  while (!G.show) G.step(null);
+  const { left, patience } = G;
+  run(G, null, 3);
+  assert.ok(G.show > 0 && G.left === left && G.patience >= patience);
+  run(G, null, 1);
+  assert.ok(!G.show && !G.lock && G.left < left);
+});
+
+test('things for the council are pointed out once each', () => {
+  const S = buildStreet(4, 'bakery', ['deadend', 'sign']),
+    G = create({ who: 'child', street: S, untimed: true, steady: true });
+  const told = [];
+  for (const target of [S.ends[0].x - 9, S.ends[0].x - 9.2, S.signs[0].x - 1.6, S.signs[0].x - 1.7]) {
+    G.x = target;
+    G.z = -1.2;
+    told.push(...run(G, null, 0.2).filter((e) => e.t === 'tip'));
+  }
+  assert.deepEqual(told.map((e) => e.about).sort(), ['council', 'end']);
+});
+
+test('the plank bar is empty when the plank breaks, and is only there on a plank', () => {
+  const S = bare();
+  S.cars = [];
+  const G = create({ who: 'walker', street: S, untimed: true, steady: true });
+  assert.equal(G.plankLeft(), null);
+  G.x = 20;
+  G.z = 0.95;
+  G.step(null);
+  assert.equal(G.plankLeft(), null, 'no bar on an ordinary road');
+  G.setCliff(true);
+  let last = 1;
+  for (let k = 0; k < 600 && !G.take().some((e) => e.t === 'fall'); k++) {
+    last = G.plankLeft();
+    G.step(null);
+  }
+  assert.ok(last < 0.02, `it broke with ${last} left`);
+  G.step(null);
+  assert.equal(G.plankLeft(), null);
+});
+
+test('first the stone, then the cars: the parody waits for the poem, and only some people know it', () => {
+  const heardBy = (who) => {
+    const S = bare();
+    S.stone = { x: 20, z: -1.25 };
+    S.cars = [10, 30, 50].map((x, i) => ({ id: i + 1, x, z: 0.3, state: 'solid', crowned: false, style: 0 }));
+    const G = create({ who, street: S, untimed: true, steady: true });
+    G.z = -1.8;
+    const heard = [];
+    for (let k = 0; k < 60 * 30 && G.x < 60; k++) {
+      G.patience = 90;
+      G.step(forward);
+      heard.push(...G.take().filter((e) => e.t === 'stone' || e.t === 'meet'));
+    }
+    return heard.map((e) => e.t + (e.n || ''));
+  };
+  for (const { id } of CHARACTERS) assert.deepEqual(heardBy(id), ['elder', 'walker'].includes(id) ? ['stone', 'meet1', 'meet2'] : [], id);
+});
+
+/* a bug from December 2026: a sign came down behind a child in the dead end, and closed the only way out */
+test('no council sign ever locks you in, wherever you were standing', () => {
+  const free = (G) => !G.solids().some((b) => b.k !== 'door' && Math.abs(b.x - G.x - G.W.ox) < b.hx + G.W.hx && Math.abs(b.z - G.z) < b.hz + G.W.hz),
+    clearOfWall = (G) => G.z - G.W.hz >= G.wallAt(G.x + G.W.ox - G.W.hx, G.x + G.W.ox + G.W.hx);
+  let calls = 0;
+  for (const who of ['child', 'bike', 'chair', 'parent', 'santa'])
+    for (const block of Object.keys(BLOCKS)) {
+      const street = () => buildStreet(3, 'bakery', [block, 'full']);
+      for (let x = 5; x < 21; x += 0.7)
+        for (const z of [-2.1, -1.4, -0.7, -0.35]) {
+          const S = street(),
+            G = create({ who, street: S, steady: true, untimed: true });
+          Object.assign(G, { x, z });
+          if (!free(G) || !clearOfWall(G) || !['council', 'end'].includes(G.can().callTo)) continue;
+          if (!reachable(who, S, G).ok) continue; /* cannot get here on foot in the first place */
+          calls++;
+          G.act('call');
+          run(G, null, 11);
+          assert.ok(reachable(who, S, G).ok, `${who} in "${block}" at ${x.toFixed(1)}, ${z}: locked in at ${G.x.toFixed(1)}`);
+        }
+    }
+  assert.ok(calls > 200, `only ${calls} calls`);
+});
+
+test('the same painted car twice: the crosswalk can only be removed once', () => {
+  const S = bare();
+  S.cars[0].kind = 'painted';
+  S.crossings = [6];
+  const G = create({ who: 'child', street: S, untimed: true });
+  G.x = 3.6;
+  const calls = [0, 1].map(() => {
+    assert.ok(G.act('call'));
+    return run(G, null, 7).find((e) => e.t === 'unpainted' || e.t === 'ticket');
+  });
+  assert.deepEqual(
+    calls.map((e) => e.t),
+    ['unpainted', 'ticket'],
+  );
+  assert.equal(calls[1].id, null);
+});
+
+test('points: saved seconds count only against a clock, and scratches and road cost', () => {
+  const score = (changes, options) => {
+    const G = create({ who: 'child', street: bare(), ...options });
+    return Object.assign(G, { over: 'win', x: 100, left: 60 }, changes).score();
+  };
+  assert.equal(score({}) - score({ unhurried: true }), 180);
+  assert.ok(score({ bills: 1 }) < score({}) && score({ roadTime: 5 }) < score({}) && score({ crowns: 1 }) > score({}));
+  assert.ok(score({ over: 'snap' }) < score({}));
+  /* switching the clock back on just before the door does not help */
+  const late = create({ who: 'child', street: bare(), untimed: true });
+  run(late, null, 0.1);
+  late.untimed = false;
+  assert.equal(Object.assign(late, { over: 'win', x: 100, left: 60 }).score(), score({ patience: late.patience, unhurried: true }));
+  assert.equal(score({ over: 'snap', x: 0, patience: 0, bills: 9 }), 0);
+});
+
+test('crowning from the plank does not give you a new plank', () => {
+  const S = bare();
+  S.cars = [{ id: 1, x: 24, z: -0.3, state: 'solid', crowned: false, style: 0 }];
+  const G = create({ who: 'walker', street: S, untimed: true, steady: true });
+  G.setCliff(true);
+  Object.assign(G, { x: 21, z: 1 });
+  run(G, null, 1);
+  const before = G.plankLeft();
+  assert.ok(G.act('crown'));
+  run(G, null, 0.5);
+  assert.ok(G.plankLeft() <= before && G.plankLeft() > 0);
+});
+
+test('every event carries only what events.js promises', () => {
+  for (const { id } of CHARACTERS) {
+    const G = create({ who: id, seed: 2, untimed: true });
+    for (let k = 0; k < 3600 && !G.over; k++) {
+      G.patience = 90;
+      if (k % 50 === 0) G.act(['crown', 'call', 'power', 'favor', 'enter'][(k / 50) % 5]);
+      G.step(k % 400 < 300 ? forward : { x: 1, z: 1 });
+      for (const { t, ...rest } of G.take()) for (const key of Object.keys(rest)) assert.ok(EVENTS[t].includes(key), `${t}.${key}`);
+    }
+  }
+});
+
+/* a bug from December 2026: an arrow asked you to report the hydrangeas, and the council answered with a sign about a sign */
+test('nobody reports the flowers, and a sign is only about a sign when there is one', () => {
+  const at = (k) => {
+    const S = bare();
+    S.cars = [];
+    if (k === 'sign') S.signs = [{ id: 9, x: 16, z: -1.36, hx: 0.27, hz: 0.475, big: true, state: 'solid' }];
+    else S.posts = [{ x: 16, z: -1.3, hx: 0.3, hz: 0.3, k }];
+    const G = create({ who: 'child', street: S, untimed: true });
+    G.x = 15;
+    return G;
+  };
+  const flowers = at('hydra');
+  assert.equal(flowers.near(), null);
+  assert.ok(!flowers.act('call'));
+  for (const [k, says] of [
+    ['bin', 'mind'],
+    ['sign', undefined],
+  ]) {
+    const G = at(k);
+    assert.ok(G.act('call'), k);
+    run(G, null, 7);
+    assert.equal(G.S.signs.at(-1).says, says);
+    assert.equal(!!G.S.signs.at(-1).n, k === 'sign');
+  }
+});
