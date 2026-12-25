@@ -176,7 +176,7 @@ export default {
   copied: 'Copiado',
   howto: [
     'Chega a horas, e antes de perderes a paciência.',
-    'Passa por onde couber. Quando não cabe, resta a estrada, e a estrada tem trânsito.',
+    'Passa por onde couberes. Quando não couberes, tens a estrada, e a estrada tem trânsito.',
     'Coroa os carros em cima do passeio. Não estraga nada, acalma e carrega o teu poder.',
     'Liga para a polícia ou para a câmara, se gostas de surpresas. Se o botão ficar azul, é assunto para a câmara.',
     'Se nada resultar, usa o Favor: o teu primo conhece alguém e faz desaparecer um carro ou um sinal. Só uma vez por rua.',
