@@ -41,7 +41,7 @@ The game lets you be eleven people on the same street. Each has a real body widt
 - **iPhone or iPad:** open the game in Safari, tap **Share**, then **Add to Home Screen**.
 - **Android:** open it in Chrome, tap the **⋮** menu, then **Add to Home screen**. Chrome may call it **Install app**. Either way it is a shortcut to this web page: nothing comes from an app store.
 
-Either way, the game needs a connection to open.
+After the first visit the game usually opens without a connection too.
 
 ## How it is built
 
@@ -56,7 +56,7 @@ Accessibility: full keyboard control, status messages for screen readers, a "les
 
 ### Run it
 
-`npm start`, then open <http://localhost:8000>. (Opening `index.html` with a double click does not work: browsers only load modules from a server.) `npm test` runs the tests and needs Node 22 or newer. `npm run test:browser` plays the game in a real browser, with two fingers, a keyboard and eight screen sizes; it needs `npm install` and `npx playwright install chromium` first, and takes a few minutes.
+`npm start`, then open <http://127.0.0.1:8000>. (Opening `index.html` with a double click does not work: browsers only load modules from a server.) `npm test` runs the tests and needs Node 22 or newer. `npm run test:browser` plays the game in a real browser, with two fingers, a keyboard and eight screen sizes; it needs `npm install` and `npx playwright install chromium` first, and takes a few minutes.
 
 In the browser console, `Game.begin('santa', 7)` starts street 7 as Santa.
 

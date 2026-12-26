@@ -39,11 +39,11 @@ No jogo podes ser onze pessoas na mesma rua. Cada uma tem uma largura real: a pa
 - **iPhone ou iPad:** abre o jogo no Safari, toca em **Partilhar** e depois em **Adicionar ao ecrã principal**.
 - **Android:** abre-o no Chrome, toca no menu **⋮** e depois em **Adicionar ao ecrã principal**. O Chrome pode chamar-lhe **Instalar**. Seja como for, é um atalho para esta página: não vem de nenhuma loja de aplicações.
 
-Em ambos os casos, o jogo precisa de ligação à internet para abrir.
+Depois da primeira visita, o jogo costuma abrir mesmo sem ligação à internet.
 
 ## Experimentar no computador
 
-`npm start`, e depois abre <http://localhost:8000>. Não há nada para instalar nem compilar. `npm test` corre os testes. Os detalhes técnicos estão no [README em inglês](README.md).
+`npm start`, e depois abre <http://127.0.0.1:8000>. Não há nada para instalar nem compilar. `npm test` corre os testes. Os detalhes técnicos estão no [README em inglês](README.md).
 
 ## Como está feito
 

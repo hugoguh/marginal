@@ -9,6 +9,7 @@ import { RED } from './content/looks.js';
 import { RELEASE } from './content/release.js';
 import { createStage } from './view/stage.js';
 import { $, all, store, press } from './ui/dom.js';
+import { keepForOffline } from './ui/offline.js';
 import { i18n } from './ui/i18n.js';
 import { createHud, ACTIONS } from './ui/hud.js';
 import { createInput } from './ui/input.js';
@@ -145,6 +146,8 @@ function title(again) {
     world.face(scene.face);
     show('title');
     $('bPlay').focus({ preventScroll: true });
+    /* only now, so that saving the game does not slow down its start */
+    keepForOffline();
   });
 }
 
