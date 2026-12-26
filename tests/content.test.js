@@ -170,3 +170,10 @@ test('shared links and installed icons point at pictures that exist', () => {
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
   }
 });
+
+test('every full address of the game is the one in CNAME', () => {
+  const home = `https://${read('CNAME').trim()}/`;
+  for (const file of ['index.html', 'README.md', 'README.pt.md', '.github/workflows/site.yml'])
+    assert.ok(read(file).includes(home), `${file} should point at ${home}`);
+  for (const [, url] of read('index.html').matchAll(/property="og:(?:url|image)" content="([^"]+)"/g)) assert.ok(url.startsWith(home), url);
+});

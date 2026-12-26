@@ -6,7 +6,7 @@ Um jogo satírico para o navegador. Vais a pé, a padaria está quase a fechar, 
 
 ![Uma criança desce para a estrada para contornar um carro estacionado no passeio](docs/images/around.gif)
 
-**[Joga aqui](https://hugoguh.github.io/marginal/)**, em português ou inglês, com teclado ou no telemóvel.
+**[Joga aqui](https://playmarginal.com/)**, em português ou inglês, com teclado ou no telemóvel.
 
 [Read this in English](README.md)
 
