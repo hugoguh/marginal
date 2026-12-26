@@ -5,6 +5,7 @@ Plain JavaScript modules. No build step, no framework, nothing to install to pla
 ```
 index.html              the page
 src/main.js             joins everything; read this first
+sw.js                   keeps a copy on the player's device, for when there is no connection
 src/rules/              the game, with no pictures, sound or words
 src/content/            the things you are most likely to change
 src/view/               three.js: draws what the rules say
@@ -57,6 +58,7 @@ content  →  rules  →  events  →  view, sound, narrator
 | change a camera (also the one that watches signs come down, and the one that keeps you in view behind a corner) | `src/content/cameras.js`, and its name under `views` in the words |
 | change the opening screens | `src/content/openings.js` |
 | make it easier or harder, or change the points | `src/rules/tune.js` |
+| add a file the game loads | also list it in `FILES` in `sw.js`, or it is missing without a connection |
 | choose what is in this release | `src/content/release.js`: which characters and errands players see |
 | change the colors | sky, light, houses, stone and flowers: the town's folder. Cars: `src/content/looks.js` |
 | change the pixel filter | `src/view/post.js` (outlines, glow, palette) |

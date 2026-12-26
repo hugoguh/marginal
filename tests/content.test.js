@@ -5,6 +5,8 @@ import { buildStreet } from '../src/rules/street.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CHARACTERS } from '../src/content/characters/index.js';
 import { RELEASE } from '../src/content/release.js';
 import { TITLES } from '../src/content/titles.js';
@@ -176,4 +178,16 @@ test('every full address of the game is the one in CNAME', () => {
   for (const file of ['index.html', 'README.md', 'README.pt.md', '.github/workflows/site.yml'])
     assert.ok(read(file).includes(home), `${file} should point at ${home}`);
   for (const [, url] of read('index.html').matchAll(/property="og:(?:url|image)" content="([^"]+)"/g)) assert.ok(url.startsWith(home), url);
+});
+
+test('everything the game needs is saved for offline play', () => {
+  const listed = [.../const FILES = \[([^\]]*)\]/.exec(read('sw.js'))[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  /* pictures that only other sites and the README ask for */
+  const elsewhere = ['assets/share.png', 'assets/icon-readme.png'];
+  const under = (dir) =>
+    readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.') && !entry.name.endsWith('.txt'))
+      .map((entry) => relative(fileURLToPath(new URL('../', import.meta.url)), join(entry.parentPath, entry.name)));
+  const needed = ['./', 'manifest.webmanifest', 'vendor/three.min.js', ...['assets', 'css', 'src'].flatMap(under)];
+  assert.deepEqual(listed.toSorted(), needed.filter((file) => !elsewhere.includes(file)).toSorted(), 'update FILES in sw.js');
 });
