@@ -15,6 +15,10 @@ export function createSpace({ G, S, W }) {
       if (d.open > 0.25) b.push({ x: d.x, z: d.z + (d.reach * d.open) / 2, hx: d.hx, hz: (d.reach * d.open) / 2, ref: d, k: 'door' });
     return b;
   };
+  /* moving cars that are standing still are only in the way, like parked ones. Not in solids(): nobody crowns them,
+     calls about them or measures a gap by them. walking.js adds them to what stops you */
+  const standing = () =>
+    G.traffic.filter((c) => c.now < TUNE.harmless).map((c) => ({ x: c.x, z: c.z, hx: CAR.hx, hz: CAR.hz - 0.05, ref: c, k: 'traffic' }));
   const wallAt = (x0, x1) => {
     let z = -99;
     for (const s of S.segs) if (s.x1 > x0 && s.x0 < x1) z = Math.max(z, s.z);
@@ -65,5 +69,5 @@ export function createSpace({ G, S, W }) {
     const q = box(x, G.z);
     return x > -8 && q.z - q.hz >= wallAt(q.x - q.hx, q.x + q.hx) && !solids().some((b) => b.k !== 'door' && hit(q, b));
   };
-  return { solids, wallAt, atRamp, box, edge, clear, nearest, freeAhead, roomAt };
+  return { solids, standing, wallAt, atRamp, box, edge, clear, nearest, freeAhead, roomAt };
 }

@@ -3,7 +3,7 @@
 export default {
   id: 'bike',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.62, hz: 0.22, ox: 0.08, v: 3.7 },
+  body: { hx: 0.62, hz: 0.22, ox: 0.08, v: 3.7, height: 1.3 },
   traits: { scratches: 0.7 },
   /* seconds the power holds you still */
   powerTime: 4,

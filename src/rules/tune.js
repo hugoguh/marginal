@@ -6,7 +6,7 @@ export const TUNE = {
   wall: -2.6,
   dt: 1 / 60,
   drain: { idle: 0.25, road: 3, phone: 0.6 },
-  hurt: { bump: 2, door: 5, traffic: 16, fall: 14, curb: 1 },
+  hurt: { bump: 2, door: 5, traffic: 16, fall: 14, curb: 1, honk: 2 },
   gain: { crown: 6, kingInUniform: 10, visit: 8, towed: 12, power: 14, favor: 12, pastry: 9, squeeze: 3, stone: 3 },
   /* power, in points a second */
   charge: { vip: 9, others: 0.6, start: 60, vipStart: 100, scratch: 25 },
@@ -22,6 +22,21 @@ export const TUNE = {
     { z: 5.2, dir: 1 },
   ],
   trafficSpeed: 9.5,
+  /* drivers, in meters a second, each second */
+  brake: 14,
+  /* a driver waiting for you honks after this many seconds, and again after as many */
+  temper: 4,
+  /* slower than this, in meters a second, a car is only in the way. From here up it hits you */
+  harmless: 1.5,
+  /* how long a stopped driver takes to notice that the crossing is free */
+  react: 0.7,
+  pickUp: 6,
+  /* a zebra crossing is this far each way from its middle */
+  crossing: 1.5,
+  /* a car parked this close before a crossing hides whoever is shorter than seenOver, in meters.
+     0: drivers always see you. Infinity: a parked car hides everybody */
+  blind: 5,
+  seenOver: 1.5,
   /* good things in a row, each within so many seconds of the last one, score more and more */
   streak: { within: 9, points: 15 },
   /* seconds between cars: at least, and up to this much more */

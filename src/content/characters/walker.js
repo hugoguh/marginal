@@ -22,7 +22,7 @@ export function dogSpot(z, ang, abyss) {
 export default {
   id: 'walker',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.3, hz: 0.26, ox: 0, v: 3 },
+  body: { hx: 0.3, hz: 0.26, ox: 0, v: 3, height: 1.7 },
   traits: { reads: true },
   /* seconds the power holds you still */
   powerTime: 3.1,

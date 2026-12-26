@@ -37,7 +37,7 @@ content  →  rules  →  events  →  view, sound, narrator
 | `calls.js` | the phone, who answers, and the signs the council puts up |
 | `finds.js` | pastries, the stone, new cars, hints |
 | `walking.js` | movement, curbs, doors, tight gaps, planks |
-| `traffic.js` | moving cars |
+| `traffic.js` | moving cars, and whether they stop at a crossing |
 
 `street.js` builds a street from blocks, `tune.js` has the numbers, `events.js` the list of events.
 

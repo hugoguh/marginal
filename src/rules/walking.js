@@ -3,7 +3,7 @@
 import { TUNE } from './tune.js';
 import { hit } from './space.js';
 
-export function createWalking({ G, W, say, feel, soothe, streak, endStreak, solids: allSolids, wallAt, atRamp, box, edge, clear }) {
+export function createWalking({ G, W, say, feel, soothe, streak, endStreak, solids: allSolids, wallAt, atRamp, box, edge, clear, standing }) {
   const body = 2 * W.hz;
   let bumpT = 0,
     plankT = 0,
@@ -77,7 +77,7 @@ export function createWalking({ G, W, say, feel, soothe, streak, endStreak, soli
     if (tight && G.moving && !G.steady)
       sway = (Math.sin(G.t * 1.9) * 0.6 + Math.sin(G.t * 3.7 + 1) * 0.4) * (W.wheels ? 0.42 : 0.5) * Math.min(1, (body + 0.75 - G.gap) / 0.6);
     G.sway = sway;
-    const solids = allSolids(),
+    const solids = [...allSolids(), ...standing()],
       wasRoad = G.onRoad;
     const tryMove = (nx, nz) => {
       const q = box(nx, nz);
@@ -93,7 +93,8 @@ export function createWalking({ G, W, say, feel, soothe, streak, endStreak, soli
       if (bumpT <= 0 && Math.abs(G.vx) > 1.1) {
         bumpT = 0.8;
         if (b.k !== 'wall') feel(-(b.k === 'door' ? TUNE.hurt.door : TUNE.hurt.bump));
-        say('bump', { on: b.k, id: b.ref && b.ref.id, kind: b.ref && b.ref.k });
+        /* a waiting car is a car like any other, but not one of the parked ones */
+        say('bump', b.k === 'traffic' ? { on: 'car' } : { on: b.k, id: b.ref && b.ref.id, kind: b.ref && b.ref.k });
       }
       G.vx *= 0.1;
       nx = G.x;

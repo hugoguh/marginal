@@ -6,6 +6,7 @@ import { CHARACTERS } from '../src/content/characters/index.js';
 import { PROPS } from '../src/content/props.js';
 import { BLOCKS } from '../src/content/blocks.js';
 import { EVENTS } from '../src/rules/events.js';
+import { TUNE } from '../src/rules/tune.js';
 
 const forward = { x: 1, z: 0 };
 /* a house that leaves 55 cm of sidewalk */
@@ -536,5 +537,141 @@ test('nobody reports the flowers, and a sign is only about a sign when there is 
     run(G, null, 7);
     assert.equal(G.S.signs.at(-1).says, says);
     assert.equal(!!G.S.signs.at(-1).n, k === 'sign');
+  }
+});
+
+/* a zebra crossing at 6 with no parked car, or with one just before it for the lane next to the curb */
+function zebra(parked) {
+  const S = bare();
+  S.crossings = [6];
+  S.cars = parked ? [{ id: 1, x: 10.5, z: -1.36, state: 'solid', crowned: false, style: 0 }] : [];
+  return S;
+}
+/* stand on the crossing, in the near lane, and watch cars come from far away for a while */
+function onTheZebra(who, parked, seconds = 12) {
+  const G = create({ who, street: zebra(parked), untimed: true });
+  Object.assign(G, { x: 6, z: 1, onRoad: true });
+  G.traffic.push({ id: 1, lane: 0, x: 36, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
+  return { G, events: run(G, null, seconds) };
+}
+const count = (events, t) => events.filter((e) => e.t === t).length;
+
+test('cars stop for whoever is on a zebra crossing, queue there, and leave when it is free', () => {
+  for (const { id } of CHARACTERS) {
+    const { G, events } = onTheZebra(id, false, 20);
+    assert.equal(count(events, 'hit'), 0, id);
+    const waiting = G.traffic.filter((c) => c.lane === 0).sort((a, b) => a.x - b.x);
+    assert.ok(waiting.length > 1 && waiting[0].now < 0.1 && waiting[1].now < 0.1, `${id}: ${waiting.map((c) => c.x.toFixed(1))}`);
+    for (let i = 1; i < waiting.length; i++) assert.ok(waiting[i].x - waiting[i - 1].x >= 4.1 + 0.7, `${id}: cars on top of each other`);
+    const first = waiting[0].x;
+    Object.assign(G, { z: -1.3, onRoad: false });
+    run(G, null, 3);
+    assert.ok(G.traffic.find((c) => c.id === 1).x < first - 1, id);
+  }
+});
+
+test('a parked car by the crossing hides the short ones from the driver, and nobody else', () => {
+  for (const { id, body } of CHARACTERS) {
+    const { events } = onTheZebra(id, true);
+    const low = body.height < TUNE.seenOver;
+    assert.equal(count(events, 'hit') > 0, low, `${id}, ${body.height} m`);
+    assert.equal(count(events, 'unseen') > 0, low, id);
+  }
+});
+
+test('further out than the parked car hides, or with it gone, a short walker is seen', () => {
+  const out = create({ who: 'child', street: zebra(true), untimed: true });
+  Object.assign(out, { x: 6, z: 3.4, onRoad: true });
+  out.traffic.push({ id: 1, lane: 0, x: 36, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
+  run(out, null, 5);
+  assert.ok(out.traffic.find((c) => c.id === 1).x > 6 + TUNE.crossing);
+  const S = zebra(true);
+  S.cars[0].state = 'leaving';
+  const G = create({ who: 'child', street: S, untimed: true });
+  Object.assign(G, { x: 6, z: 1, onRoad: true });
+  assert.equal(count(run(G, null, 12), 'hit'), 0);
+});
+
+test('a car that is too close to brake does not stop, and off the crossing nobody stops', () => {
+  for (const [x, carAt] of [
+    [6, 11],
+    [30, 60],
+  ]) {
+    const G = create({ who: 'walker', street: zebra(false), untimed: true });
+    Object.assign(G, { x, z: 1.75, onRoad: true });
+    G.traffic.push({ id: 1, lane: 0, x: carAt, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
+    assert.ok(count(run(G, null, 5), 'hit') > 0, `walker at ${x}`);
+  }
+});
+
+test('drivers kept waiting honk, but not at once', () => {
+  const { G, events } = onTheZebra('walker', false, TUNE.temper);
+  assert.equal(count(events, 'honk'), 0);
+  assert.ok(count(run(G, null, 2 * TUNE.temper), 'honk') >= 2);
+});
+
+test('a car that stopped for you does not run you over when you step off the stripes', () => {
+  const stopped = () => onTheZebra('walker', false, 8).G;
+  const cases = {
+    'a step outside and back': (G) => {
+      G.x = 6 + TUNE.crossing + 0.1;
+      const events = run(G, null, 0.1);
+      G.x = 6;
+      return [...events, ...run(G, null, 3)];
+    },
+    'walking on along the lane, ahead of it': (G) => run(G, { x: -1, z: 0 }, 3),
+    'the council takes the crossing away': (G) => {
+      G.S.crossings = [];
+      return run(G, null, 5);
+    },
+  };
+  for (const [name, play] of Object.entries(cases)) assert.equal(count(play(stopped()), 'hit'), 0, name);
+});
+
+test('once you are off the road, the car that waited drives on', () => {
+  const { G } = onTheZebra('walker', false, 8);
+  Object.assign(G, { z: -1.3, onRoad: false });
+  run(G, null, 0.3);
+  assert.ok(G.traffic.find((c) => c.id === 1).now < 0.5, 'not at once');
+  run(G, null, 2);
+  assert.ok(G.traffic.find((c) => c.id === 1).x < 4);
+});
+
+test('on a zebra crossing only the honking costs patience, and a lot of it is too much', () => {
+  const { G } = onTheZebra('walker', false, 0);
+  const before = G.patience;
+  run(G, null, TUNE.temper);
+  assert.equal(G.patience, before);
+  const honks = count(run(G, null, 10), 'honk');
+  assert.ok(honks > 0);
+  assert.ok(Math.abs(before - G.patience - honks * TUNE.hurt.honk) < 0.5, `${before - G.patience} for ${honks} honks`);
+  assert.equal(G.roadTime, 0);
+  run(G, null, 90);
+  assert.equal(G.over, 'snap');
+});
+
+test('a car that is standing for you only blocks the way, on the crossing or off it', () => {
+  for (const off of [false, true]) {
+    const { G } = onTheZebra('walker', false, 8);
+    const car = G.traffic.find((c) => c.id === 1),
+      before = car.x;
+    if (off) G.crossings = G.S.crossings = [];
+    const events = run(G, { x: 1, z: 0 }, 4);
+    assert.equal(count(events, 'hit'), 0, `crossing gone: ${off}`);
+    assert.ok(count(events, 'bump') > 0);
+    assert.ok(G.x + G.W.hx <= car.x - 2.05 + 0.01, `walked into it: ${G.x}`);
+    assert.ok(Math.abs(car.x - before) < 0.5);
+  }
+});
+
+test('a car that hardly moves only blocks, and a faster one hits', () => {
+  for (const [now, hits] of [
+    [TUNE.harmless - 0.2, 0],
+    [TUNE.harmless + 0.5, 1],
+  ]) {
+    const G = create({ who: 'walker', street: zebra(false), untimed: true });
+    Object.assign(G, { x: 30, z: 1.75, onRoad: true });
+    G.traffic.push({ id: 1, lane: 0, x: 32, z: 1.75, v: now, now, style: 0, honked: false });
+    assert.equal(count(run(G, null, 0.05), 'hit'), hits, `${now} m/s`);
   }
 });

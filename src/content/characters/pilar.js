@@ -2,7 +2,7 @@
 export default {
   id: 'pilar',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.21, hz: 0.21, ox: 0, v: 3.2 },
+  body: { hx: 0.21, hz: 0.21, ox: 0, v: 3.2, height: 1.4 },
   /* seconds the power holds you still */
   powerTime: 3.2,
   words: {

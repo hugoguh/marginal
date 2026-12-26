@@ -4,7 +4,7 @@ export default {
   /* addressed formally, in languages that make the difference */
   formal: true,
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.25, hz: 0.25, ox: 0, v: 2.7 },
+  body: { hx: 0.25, hz: 0.25, ox: 0, v: 2.7, height: 1.7 },
   traits: { vip: true },
   /* seconds the power holds you still */
   powerTime: 3.3,

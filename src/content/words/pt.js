@@ -1,4 +1,4 @@
-/* European Portuguese: every word except the characters' own, which live in their files.
+/* Portuguese: every word except the characters' own, which live in their files.
    The player is "tu". The lines that change for someone addressed formally are in pt-formal.js.
    `world` is drawn inside the street in pixel letters: capitals, and no longer than the ones here. */
 export default {
@@ -131,6 +131,7 @@ export default {
     ticketvipmind: 'A câmara pediu desculpa pelo obstáculo, em papel timbrado. O obstáculo fica.',
     ticketnone: 'Pedido {n}: resolvido. Oficialmente, não aconteceu nada.',
     honk: ['Buzinaram. Estás a estorvar os carros que te estorvam.'],
+    unseen: ['Com um carro ali estacionado, o condutor não vê ninguém na passadeira.'],
     hit: ['Pumba. De volta ao passeio, ao que resta dele.'],
     fall: ['A estrada não está ali para ti.'],
     curb: ['Rodas precisam de rampa. Procura o lancil amarelo.'],

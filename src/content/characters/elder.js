@@ -109,7 +109,7 @@ export default {
   /* addressed formally, in languages that make the difference */
   formal: true,
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.27, hz: 0.25, ox: 0.05, v: 2.4 },
+  body: { hx: 0.27, hz: 0.25, ox: 0.05, v: 2.4, height: 1.7 },
   traits: { reads: true },
   /* seconds the power holds you still */
   powerTime: 4,
