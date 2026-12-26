@@ -112,7 +112,7 @@ export function createActions({ G, S, W, r, character, say, feel, soothe, streak
         about: n.k,
         t: 0,
         step: 0,
-        odds: to === 'police' ? (W.vip ? [1, 1, 1] : TUNE.police) : [1, 1, 1],
+        odds: to !== 'police' || W.vip ? [1, 1, 1] : n.ref.kind === 'police' ? [1, TUNE.policeOwnCar, 1] : W.police || TUNE.police,
         res: [],
       };
       say('phone', { to });

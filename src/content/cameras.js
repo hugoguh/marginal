@@ -2,8 +2,13 @@
    past: how many meters ago you passed the corner of a house or wall that sticks out, or null. Then the street camera
    swings out over the road, because from behind that corner would hide you.
    behind: the camera follows from behind, so "up" on the keyboard means forward. green: the council's picture. */
-/* when the council puts up a sign: from behind and from the road side, so that you see it come down and can read it */
-export const SPOT = (s) => ({ p: [s.x - 5.4, 2.5, 1.7], t: [s.x + 0.4, 1.25, s.z + 0.25], f: 40 });
+/* the street camera's look at something further on, such as a sign coming down: from behind and from the road side,
+   so that you see it happen and can read it */
+export const SPOT = (s) =>
+  s.wide
+    ? /* a car is much bigger than a sign: from further back, and high enough to show what is said above it */
+      { p: [s.x - 9, 3.4, 3.4], t: [s.x - 0.3, 1.4, s.z + 0.3], f: 42 }
+    : { p: [s.x - 5.4, 2.5, 1.7], t: [s.x + 0.4, 1.25, s.z + 0.25], f: 40 };
 
 export const CAMERAS = {
   street: {

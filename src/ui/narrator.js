@@ -25,7 +25,8 @@ export const createLines = ({ words, me, tell, recite, shout, first, onCliff }) 
     shout(after[e.turn % after.length]);
   },
   favor: (e) => shout(e.by === 'captain' ? words().captain : e.on === 'sign' ? words().cousinsign : words().cousin),
-  police: (e) => shout(e.vip ? words().policevip : e.legal ? words().policelegal : words().police[e.got]),
+  police: (e) =>
+    shout(e.vip ? words().policevip : e.self ? words().policeself[Math.min(e.got, 2)] : e.legal ? words().policelegal : words().police[e.got]),
   ticket: (e) =>
     shout(
       e.vip

@@ -34,12 +34,21 @@ export function createReactions(kit) {
     lang,
   } = kit;
   const ownSay = character.words[lang].say || {};
+  /* the camera leaves you to show what is happening further on. Call what it returns to come back,
+     which does nothing if something newer has taken the camera since */
+  const glance = (x, z, wide) => {
+    const spot = { x, z, wide };
+    state.spot = spot;
+    return () => {
+      if (state.spot === spot) state.spot = null;
+    };
+  };
   /* a new sign comes down from above, which is also where it was decided. The camera goes to look first.
      back: how many meters you have to jump out of its way */
   const land = (id, back = 0) => {
     const q = street.signs.find((s) => s.id === id),
       m = signMesh(q);
-    state.spot = { x: q.x, z: q.z };
+    const comeBack = glance(q.x, q.z);
     m.visible = false;
     off.x = back;
     wait(0.75)
@@ -64,7 +73,7 @@ export function createReactions(kit) {
         bubble(say.resolved, q.x, 3.1, q.z, 1.5);
         return wait(1.6);
       })
-      .then(() => (state.spot = null));
+      .then(comeBack);
   };
   const reactions = {
     crown({ id, quiet }) {
@@ -104,12 +113,19 @@ export function createReactions(kit) {
       if (by === 'captain') doHero(c);
       else doCousin(c, on);
     },
-    police({ got, id, vip: v }) {
+    police({ got, id, vip: v, self }) {
       if (got === 3) {
         const c = getCar(id);
         if (!c) return;
         if (v) escort(c, c.position.x);
-        else
+        else if (self) {
+          /* their own car is not towed: down off the curb and away */
+          const { x, z } = c.position;
+          tween(2, (k) => {
+            const out = Math.min(1, k * 3);
+            c.position.set(x - k * k * 40, CURB * (1 - out), z + (1.75 - z) * out);
+          }).then(() => (c.visible = false));
+        } else
           tween(1.4, (k) => {
             if (c.inner) c.position.z += k < 0.4 ? 0.06 : 0;
             c.position.y = CURB + k * k * 14;
@@ -120,6 +136,7 @@ export function createReactions(kit) {
         const q = street.cars.find((c) => c.id === id);
         if (!q) return;
         const m = carMesh(q);
+        const comeBack = glance(q.x, q.z, true);
         tween(
           1.5,
           (k) => {
@@ -130,6 +147,7 @@ export function createReactions(kit) {
         ).then(() => {
           puff(q.x, 0.3, q.z + 1, 6, 1.6);
           bubble(say.move, q.x, 3, q.z, 1.8);
+          wait(1.4).then(comeBack);
         });
       }
     },

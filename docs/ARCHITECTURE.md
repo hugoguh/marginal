@@ -33,6 +33,7 @@ content  →  rules  →  events  →  view, sound, narrator
 |---|---|
 | `mood.js` | patience, and the streak |
 | `space.js` | what is solid, what fits, what is near. Changes nothing |
+| `way.js` | whether a body can still get to the end. The police ask before they park, and so do the tests |
 | `actions.js` | the four buttons: what they act on, and doing it |
 | `calls.js` | the phone, who answers, and the signs the council puts up |
 | `finds.js` | pastries, the stone, new cars, hints |

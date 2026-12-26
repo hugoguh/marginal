@@ -402,3 +402,38 @@ test('the share button is there only when the release has it', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the camera goes to look at the police parking, in every view, and comes back', async () => {
+  const { page, context, errors } = await open({ size: [1280, 720] });
+  for (const view of ['street', 'city', 'cctv']) {
+    await behindACar(page, 'child');
+    await page.evaluate((v) => {
+      const { G, world } = globalThis.Game;
+      world.setView(v);
+      G.calls = 5;
+      /* a call that is answered but tows nothing: the police park instead */
+      G.phone = { to: 'police', id: -1, step: 2, odds: [1, 1, 1], res: [true, true], t: 0 };
+    }, view);
+    /* where the police car and the walker are on the screen, from 0 to 1 */
+    const onScreen = () =>
+      page.evaluate(() => {
+        const { G, world } = globalThis.Game,
+          q = G.S.cars.find((c) => c.kind === 'police');
+        return { police: q && world.where(q.x, 0.8, q.z), me: world.where(G.x, 0.8, G.z) };
+      });
+    const inside = (p) => p && p.every((k) => k > 0.1 && k < 0.9);
+    const until = async (check, what) => {
+      for (let n = 0; n < 150; n++) {
+        const at = await onScreen();
+        if (check(at)) return;
+        await page.waitForTimeout(100);
+      }
+      assert.fail(`${view}: ${what} ${JSON.stringify(await onScreen())}`);
+    };
+    await until((at) => inside(at.police), 'the police are not on the screen');
+    await page.waitForTimeout(4000);
+    await until((at) => inside(at.me), 'the camera did not come back');
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});

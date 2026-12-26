@@ -241,7 +241,7 @@ for (const { id: who } of CHARACTERS) {
       G.charge = 100;
       G.patience = 95;
       assert.ok(G.act(name), `${name} did nothing`);
-      run(G, null, 9);
+      run(G, null, 10);
       assert.ok(!G.lock && !G.phone && !G.over, `${name} never ended`);
       if (name === 'power' || name === 'favor') {
         run(G, forward, 4);
@@ -674,4 +674,104 @@ test('a car that hardly moves only blocks, and a faster one hits', () => {
     G.traffic.push({ id: 1, lane: 0, x: 32, z: 1.75, v: now, now, style: 0, honked: false });
     assert.equal(count(run(G, null, 0.05), 'hit'), hits, `${now} m/s`);
   }
+});
+
+test('the police park close enough to be seen, and never leave wheels without a way', () => {
+  const distances = { child: [], chair: [], parent: [] };
+  for (const who of Object.keys(distances))
+    for (let seed = 1; seed <= 30; seed++) {
+      const { S } = create({ who, seed });
+      /* calls are made from beside a car, so try beside several of them on each street */
+      for (const from of S.cars.filter((c) => c.x > 8 && c.x < S.shopX - 20).map((c) => c.x - 2.45)) {
+        const G = create({ who, seed });
+        Object.assign(G, { x: from, z: 0.5, onRoad: true, calls: 5, patience: 100 });
+        /* a call that is answered but tows nothing: the police park instead */
+        G.phone = { to: 'police', id: -1, step: 2, odds: [1, 1, 1], res: [true, true], t: 0 };
+        const parked = run(G, null, 2.2).find((e) => e.t === 'police' && e.got === 2);
+        if (!parked) continue;
+        const q = G.S.cars.find((c) => c.id === parked.id);
+        distances[who].push(q.x - from);
+        if (G.W.wheels) assert.ok(reachable(who, G.S).ok, `${who}, street ${seed}, from ${from}: no way through`);
+      }
+    }
+  const median = (list) => list.sort((a, b) => a - b)[list.length >> 1];
+  assert.ok(median(distances.child) < 14, `median ${median(distances.child)} m`);
+  assert.ok(distances.chair.length > 40 && distances.parent.length > 40);
+});
+
+test('the police still park when you call pressed against a car, on wheels too', () => {
+  for (const who of ['chair', 'parent']) {
+    let tries = 0,
+      parked = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const G = create({ who, seed });
+      const car = G.S.cars.find((c) => c.x > 8);
+      Object.assign(G, { x: car.x - 4, z: -1.3, calls: 5, patience: 100 });
+      /* walk into it */
+      run(G, forward, 3);
+      if (G.onRoad) continue;
+      tries++;
+      G.patience = 100;
+      G.phone = { to: 'police', id: -1, step: 2, odds: [1, 1, 1], res: [true, true], t: 0 };
+      if (run(G, null, 2.2).some((e) => e.t === 'police' && e.got === 2)) parked++;
+    }
+    assert.ok(tries > 20 && parked / tries > 0.8, `${who}: parked ${parked} of ${tries}`);
+  }
+});
+
+test('nobody walks while the camera is away at the police car, and the clock waits', () => {
+  const G = create({ who: 'child', street: bare() });
+  Object.assign(G, { x: 3.4, calls: 5, patience: 100 });
+  G.phone = { to: 'police', id: -1, step: 2, odds: [1, 1, 1], res: [true, true], t: 0 };
+  while (G.phone) run(G, null, 0.1);
+  const { x, patience, left } = G;
+  run(G, { x: -1, z: 0 }, 2.5);
+  assert.deepEqual([G.x, G.patience, G.left], [x, patience, left]);
+  run(G, { x: -1, z: 0 }, 1.5);
+  assert.ok(G.x < x);
+});
+
+test('calling about the police car: their phone rings in it, and 6 times in 10 they drive it away', () => {
+  const N = 1000;
+  let left = 0;
+  for (let seed = 1; seed <= N; seed++) {
+    const G = create({ who: 'child', seed, street: bare() });
+    G.S.cars[0].kind = 'police';
+    Object.assign(G, { x: 3.6, calls: 1, patience: 100 });
+    assert.ok(G.act('call'));
+    const heard = run(G, null, 7).filter((e) => e.t === 'police');
+    const gone = G.S.cars[0].state !== 'solid';
+    assert.deepEqual(
+      heard.map((e) => [e.got, e.self]),
+      [
+        [0, true],
+        [gone ? 3 : 1, true],
+      ],
+    );
+    assert.equal(G.S.cars.length, 1);
+    if (gone) left++;
+  }
+  assert.ok(left / N > 0.55 && left / N < 0.65, `got ${left / N}`);
+});
+
+test('the police move their own car for the judge', () => {
+  const G = create({ who: 'judge', street: bare() });
+  G.S.cars[0].kind = 'police';
+  run(G, forward, 4);
+  assert.ok(G.act('call'));
+  run(G, null, 7);
+  assert.notEqual(G.S.cars[0].state, 'solid');
+});
+
+test('the police tow for the wheelchair about 3 times as often', () => {
+  const N = 3000;
+  let towed = 0;
+  for (let seed = 1; seed <= N; seed++) {
+    const G = create({ who: 'chair', seed, street: bare() });
+    Object.assign(G, { x: 3.4, calls: 5, patience: 100 });
+    assert.ok(G.act('call'));
+    run(G, null, 7);
+    if (G.S.cars[0].state !== 'solid') towed++;
+  }
+  assert.ok(towed / N > 0.07 && towed / N < 0.12, `got ${towed / N}`);
 });
