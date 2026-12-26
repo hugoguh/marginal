@@ -55,7 +55,7 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
     V = new T.Vector3();
   let fov = 50,
     snap = true,
-    spotted = false,
+    spotted = null,
     fixed = null;
   const post = createPost(T, renderer, cam, RW, RH);
   /* walking, and holding out both arms where it gets narrow */
@@ -186,14 +186,17 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
   function frame(dt) {
     const asp = RW / RH,
       own = CAMERAS[state.view],
-      spot = !fixed && state.spot,
-      behind = own.behind || !!spot;
-    /* glide to the sign and back, or cut there when that would be a long flight or too much movement */
-    if (!!spot !== spotted) {
-      spotted = !!spot;
-      snap = snap || state.calm || !own.behind;
+      spot = (!fixed && state.spot) || null,
+      behind = !!own.behind;
+    /* glide there and back, or cut when that would be a long flight or too much movement */
+    if (spot !== spotted) {
+      snap = snap || state.calm || Math.abs((spot || spotted).x - me.position.x) > 25;
+      spotted = spot;
     }
-    const v = fixed || (spot ? SPOT(spot) : own.shot(me.position, pastCorner(street.segs, me.position.x))),
+    /* the street camera has its own shot for this. The others keep their angle and only move along */
+    const v =
+        fixed ||
+        (!spot ? own.shot(me.position, pastCorner(street.segs, me.position.x)) : behind ? SPOT(spot) : own.shot({ x: spot.x - 3, y: 0, z: spot.z })),
       k = snap ? 1 : 1 - Math.exp(-dt * (fixed ? 2 : 6));
     CP.lerp(V.set(...v.p), k);
     CT.lerp(V.set(...v.t), k);
@@ -226,7 +229,7 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
     skyDome.position.x = CP.x + (behind || fixed ? 28 : 60);
     sun.target.position.set(me.position.x + 3, 0, 0);
     sun.position.set(me.position.x + 19, 15, 13);
-    post.render(scene, cam, { green: !!own.green && !fixed && !spot, time: state.calm ? 0 : state.now });
+    post.render(scene, cam, { green: !!own.green && !fixed, time: state.calm ? 0 : state.now });
   }
   return {
     sync,

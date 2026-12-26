@@ -1,8 +1,9 @@
 /* The phone: who answers, how long it takes, and what they do about it. Nothing useful, as a rule.
-   Needs from the rules kit: G, S, W, r, say, feel, soothe, newId, solids, wallAt, freeAhead, roomAt. */
+   Needs from the rules kit: G, S, W, r, say, feel, soothe, newId, solids, wallAt, freeAhead, roomAt, edge. */
 import { TUNE, CAR, SIGN } from './tune.js';
+import { wayThrough } from './way.js';
 
-export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wallAt, freeAhead, roomAt }) {
+export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wallAt, freeAhead, roomAt, edge }) {
   const behindSign = (x) => [1.1, 0.7, 0.35, 0.12].map((d) => x - SIGN.hx - d - W.hx - W.ox).find(roomAt);
   /* does the sign at x come down on you, or between you and the thing it is about? */
   const inTheWay = (x, about) => !G.onRoad && G.x + W.ox + W.hx > x - SIGN.hx - 1.1 && G.x + W.ox < about;
@@ -99,27 +100,49 @@ export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wall
       } else say('ticket', { id: null, n: G.tickets });
     },
     police(p) {
-      const ok = p.step === 1 && G.calls === 1 ? true : r() < p.odds[p.step];
+      const c = S.cars.find((q) => q.id === p.id),
+        /* their own car has its own odds, and you hear their phone ringing inside it */
+        self = c?.kind === 'police';
+      const ok = !self && p.step === 1 && G.calls === 1 ? true : r() < p.odds[p.step];
       p.res.push(ok);
       p.step++;
+      if (self && p.step === 1) say('police', { got: 0, res: p.res, self });
       if (!ok && p.step < 3) {
         G.phone = null;
-        say('police', { got: p.step - 1, res: p.res });
+        say('police', { got: p.step - 1, res: p.res, self: self || undefined });
         return;
       }
       if (p.step === 3) {
         G.phone = null;
-        const c = S.cars.find((q) => q.id === p.id);
         if (ok && c && c.state === 'solid') {
           c.state = 'leaving';
-          soothe(TUNE.gain.towed);
-          say('police', { got: 3, id: c.id, vip: !!W.vip, legal: !!c.legal });
+          if (!self) soothe(TUNE.gain.towed);
+          say('police', { got: 3, id: c.id, vip: !!W.vip, legal: !!c.legal, self: self || undefined });
           return;
         }
-        const x = freeAhead(G.x + 9, CAR.hx);
+        /* they do not send a second car for one that has already gone */
+        if (self) return;
+        /* close enough to be seen doing it, even if it means squeezing in. But every street can be finished,
+           so for wheels they look for a way through first, and give up after a few spots */
+        const police = (x) => ({ id: 0, x, z: -1.2, state: 'solid', crowned: false, kind: 'police', style: 0 });
+        let looks = 0;
+        const leavesAWay = (x) => {
+          if (!W.wheels) return true;
+          if (++looks > 12) return false;
+          S.cars.push(police(x));
+          /* from the start of the street: the car is ahead of you, so you can always walk back to any way from there,
+             and the start never has you squeezed into a gap too fine for the search to see */
+          const { ok } = wayThrough({ S, W, solids, wallAt, edge });
+          S.cars.pop();
+          return ok;
+        };
+        const x = freeAhead(G.x + 6, CAR.hx, 0.4, leavesAWay);
         if (x !== null) {
-          const q = { id: newId(), x, z: -1.2, state: 'solid', crowned: false, kind: 'police', style: 0 };
+          const q = { ...police(x), id: newId() };
           S.cars.push(q);
+          /* as for a sign: everybody stops to look, and the clock waits */
+          G.vx = G.vz = 0;
+          G.show = G.lock = TUNE.lock.police;
           say('police', { got: 2, id: q.id });
         } else say('police', { got: 1 });
       }

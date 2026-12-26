@@ -56,11 +56,11 @@ export function createSpace({ G, S, W }) {
     return best;
   };
   /* the next free stretch of sidewalk, for a police car or one more sign */
-  const freeAhead = (from, len) => {
+  const freeAhead = (from, len, gap = 1.6, fine = () => true) => {
     for (let x = from; x < S.shopX - 9; x += 0.5) {
       const w = wallAt(x - len, x + len);
       if (w > -2.5) continue;
-      if (solids().every((b) => Math.abs(b.x - x) > b.hx + len + 1.6) && S.doors.every((d) => Math.abs(d.x - x) > len + 1)) return x;
+      if (solids().every((b) => Math.abs(b.x - x) > b.hx + len + gap) && S.doors.every((d) => Math.abs(d.x - x) > len + 1) && fine(x)) return x;
     }
     return null;
   };

@@ -22,6 +22,11 @@ export default {
     cousin: 'O seu primo tirou-o dali. Nove segundos, sem motor.',
     cousinsign: 'O seu primo levou o sinal. A câmara vai dar por isso na primavera.',
     captain: 'O Capitão Passadeira pintou uma passadeira por cima. Tem prioridade.',
+    policeself: [
+      'Há um telefone a tocar dentro daquele carro.',
+      'Atenderam. “Estamos aqui em serviço.”',
+      '“Foi você que nos chamou.” Metem-se no carro e vão-se embora.',
+    ],
     idle: { nocar: 'Guarde-o para um carro.', nothing: 'Nada a participar. Aproveite.' },
     honk: ['Buzinaram. Está a estorvar os carros que estão a estorvar.'],
     fall: ['A estrada não está ali para si.'],

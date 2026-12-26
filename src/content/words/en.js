@@ -98,10 +98,16 @@ export default {
     police: [
       'No answer. Your call is important to them.',
       'They answered. All units are busy parking.',
-      'The police are here. They parked on the sidewalk ahead.',
+      'The police parked on the sidewalk ahead. Was anyone fined? They cannot say. That information is only available at the police station.',
       'They towed it. Witnesses weep. A plaque is planned.',
     ],
     policelegal: 'They towed it. It was the one parked legally.',
+    /* you called them about their own car: you hear it ring, they stay, they leave */
+    policeself: [
+      'There is a phone ringing inside that car.',
+      'They answered. That vehicle is on official business.',
+      '“You are the one who called us.” They get back in the car and leave.',
+    ],
     /* a button that does nothing says why */
     idle: {
       noking: 'No king within reach.',
@@ -200,7 +206,7 @@ export default {
   steady: 'Steady hands (no swaying in narrow gaps)',
   calm: 'Less motion (no shaking)',
   nogl: 'This game needs 3D graphics (WebGL), and this browser has them turned off.',
-  loading: 'Parking some cars on the sidewalk',
+  loading: 'Parking some cars on the sidewalk…',
   world: {
     police: 'POLICE',
     welcome: ['WELCOME'],

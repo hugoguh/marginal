@@ -99,10 +99,15 @@ export default {
     police: [
       'Ninguém atende. A sua chamada é importante para eles.',
       'Atenderam. Todas as unidades estão a estacionar.',
-      'Chegou a polícia. Estacionou no passeio, mais à frente.',
+      'A polícia estacionou no passeio, mais à frente. Multou alguém? Não podem dizer. Essa informação só está disponível na esquadra.',
       'Rebocaram-no. Há testemunhas a chorar. Vai haver placa.',
     ],
     policelegal: 'Rebocaram-no. Era o que estava bem estacionado.',
+    policeself: [
+      'Há um telefone a tocar dentro daquele carro.',
+      'Atenderam. “Estamos aqui em serviço.”',
+      '“Foste tu que nos chamaste.” Metem-se no carro e vão-se embora.',
+    ],
     /* a button that does nothing says why */
     idle: {
       noking: 'Nenhum rei ao alcance.',
@@ -201,7 +206,7 @@ export default {
   steady: 'Mãos firmes (sem oscilar nas passagens estreitas)',
   calm: 'Menos movimento (sem tremer)',
   nogl: 'Este jogo precisa de gráficos 3D (WebGL), e este navegador tem-nos desligados.',
-  loading: 'A estacionar carros no passeio',
+  loading: 'A estacionar carros no passeio…',
   world: {
     police: 'POLÍCIA',
     welcome: ['BEM', 'VINDO'],

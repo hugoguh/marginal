@@ -13,8 +13,10 @@ export const TUNE = {
   chargePerCrown: 34,
   reach: 2.4,
   police: [0.6, 0.35, 0.15],
+  /* called about their own car, they take it away this often */
+  policeOwnCar: 0.6,
   ring: 2.1,
-  lock: { crown: 1.0, favor: 3.9, sign: 3.4 },
+  lock: { crown: 1.0, favor: 3.9, sign: 3.4, police: 3.0 },
   visit: 3.0,
   bill: 8,
   lane: [

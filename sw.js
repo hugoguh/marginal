@@ -70,6 +70,7 @@ const FILES = [
   'src/rules/traffic.js',
   'src/rules/tune.js',
   'src/rules/walking.js',
+  'src/rules/way.js',
   'src/ui/dom.js',
   'src/ui/hud.js',
   'src/ui/i18n.js',
