@@ -2,7 +2,7 @@
 export default {
   id: 'surfer',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.95, hz: 0.29, ox: 0.1, v: 3.1 },
+  body: { hx: 0.95, hz: 0.29, ox: 0.1, v: 3.1, height: 1.75 },
   traits: { scratches: 0.7 },
   /* seconds the power holds you still */
   powerTime: 3,

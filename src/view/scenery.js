@@ -1,4 +1,5 @@
 /* The street itself: ground, buildings, the far side, hills and sky, doors, pastries, and the abyss. */
+import { TUNE } from '../rules/tune.js';
 import { PROPS } from '../content/props.js';
 import { ERRANDS } from '../content/errands.js';
 import { CITY } from '../content/city.js';
@@ -270,7 +271,7 @@ export function createScenery(kit) {
   const crosswalks = {};
   for (const x of street.crossings) {
     const m = new MeshBuilder();
-    for (let i = 0; i < 6; i++) m.box(x, 0, 0.9 + i * 1.5, 3, 0.014, 0.75, '#e4e6ea');
+    for (let i = 0; i < 6; i++) m.box(x, 0, 0.9 + i * 1.5, 2 * TUNE.crossing, 0.014, 0.75, '#e4e6ea');
     road.add((crosswalks[x] = m.done()));
   }
   scene.add(road, farSide);

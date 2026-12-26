@@ -3,7 +3,7 @@
 1. **Copy a file.** In `src/content/characters/`, copy the character closest to yours, for example `child.js` to `nurse.js`.
 2. **Change what is in it:**
    - `id`: the file name, `nurse`.
-   - `body`: half the width (`hz`) and half the length (`hx`) in meters, how far the shape reaches ahead of the person (`ox`, for a stroller), and walking speed (`v`). The width decides where the character fits.
+   - `body`: half the width (`hz`) and half the length (`hx`) in meters, how far the shape reaches ahead of the person (`ox`, for a stroller), walking speed (`v`), and how tall they are (`height`, in meters). The width decides where the character fits; somebody short is hidden from drivers by a car parked near a crossing.
    - `traits`, only if needed: `wheels` (ramps only), `vip` (everybody hurries), `soothe` (comfort counts more), `reads` (knows the poem about the stone, and recites it), `scratches` (when a gap leaves less room to spare than this many meters, a car close by gets a scratch and the character pays for the paint).
    - `powerTime`: how many seconds the power holds the player still. Make it as long as the animation.
    - `words`, in every language: `name`, `kind`, `power`, `joke`, and `after` (the narrator's line when the power is used). Optional: `start` (said at the beginning), `road` (when forced into the road), `leave` (after walking through a house). `say` holds the shouts, drawn in pixel letters: capitals only. `say.inside` is what is heard through the wall.

@@ -2,7 +2,7 @@
 export default {
   id: 'chair',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.5, hz: 0.33, ox: 0.05, v: 3.3 },
+  body: { hx: 0.5, hz: 0.33, ox: 0.05, v: 3.3, height: 1.3 },
   traits: { scratches: 0.45, wheels: true },
   /* seconds the power holds you still */
   powerTime: 2.5,

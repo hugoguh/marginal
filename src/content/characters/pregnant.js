@@ -2,7 +2,7 @@
 export default {
   id: 'pregnant',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.28, hz: 0.28, ox: 0.04, v: 2.7 },
+  body: { hx: 0.28, hz: 0.28, ox: 0.04, v: 2.7, height: 1.7 },
   traits: { soothe: 1.4 },
   /* seconds the power holds you still */
   powerTime: 2.7,

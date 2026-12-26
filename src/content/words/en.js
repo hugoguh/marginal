@@ -130,6 +130,7 @@ export default {
     ticketvipmind: 'The council apologized for the obstacle, on new letterhead. The obstacle stays.',
     ticketnone: 'Ticket {n}: resolved. Nothing happened, officially.',
     honk: ['They honked. You are in the way of the cars that are in your way.'],
+    unseen: ['A parked car is in the way. The driver cannot see you on the crossing.'],
     hit: ['Bonk. Back on the sidewalk, what there is of it.'],
     fall: ['The road is not there for you.'],
     curb: ['Wheels need a ramp. Look for the yellow curb.'],

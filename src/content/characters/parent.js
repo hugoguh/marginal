@@ -2,7 +2,7 @@
 export default {
   id: 'parent',
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
-  body: { hx: 0.78, hz: 0.36, ox: 0.5, v: 2.8 },
+  body: { hx: 0.78, hz: 0.36, ox: 0.5, v: 2.8, height: 1.7 },
   traits: { scratches: 0.45, wheels: true },
   /* seconds the power holds you still */
   powerTime: 3.3,

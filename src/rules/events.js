@@ -27,6 +27,8 @@ export const EVENTS = {
   road: [],
   sidewalk: [],
   honk: ['id'],
+  /* a parked car keeps this driver from seeing you on the crossing */
+  unseen: ['id'],
   hit: ['id', 'x', 'z'],
   fall: [],
   streak: ['n'],

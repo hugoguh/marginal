@@ -75,7 +75,7 @@ export function create(opts = {}) {
     for (const name in made) if (name in kit) throw new Error('Two parts of the rules kit are called ' + name);
     Object.assign(kit, made);
   }
-  const { feel, soothe, stepPhone, look, walk, restWalking, stepPlank, newPlank, restTraffic, stepTraffic } = kit;
+  const { feel, soothe, stepPhone, look, walk, restWalking, stepPlank, newPlank, crossingUnderfoot, restTraffic, stepTraffic } = kit;
 
   const stepDoors = () => {
     for (const d of S.doors) {
@@ -133,8 +133,10 @@ export function create(opts = {}) {
     else {
       walk(inp, dt);
       look();
-      feel(-TUNE.drain.idle * dt);
-      if (G.onRoad) {
+      /* on a zebra crossing you are where you should be: only the honking wears you down */
+      const crossing = !G.cliff && crossingUnderfoot() !== undefined;
+      if (!crossing) feel(-TUNE.drain.idle * dt);
+      if (G.onRoad && !crossing) {
         G.roadTime += dt;
         feel(-TUNE.drain.road * dt);
       }

@@ -191,3 +191,7 @@ test('everything the game needs is saved for offline play', () => {
   const needed = ['./', 'manifest.webmanifest', 'vendor/three.min.js', ...['assets', 'css', 'src'].flatMap(under)];
   assert.deepEqual(listed.toSorted(), needed.filter((file) => !elsewhere.includes(file)).toSorted(), 'update FILES in sw.js');
 });
+
+test('every character says how tall they are', () => {
+  for (const c of CHARACTERS) assert.ok(c.body.height > 0.8 && c.body.height < 2.2, `${c.id}: body.height in meters`);
+});

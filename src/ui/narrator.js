@@ -51,6 +51,7 @@ export const createLines = ({ words, me, tell, recite, shout, first, onCliff }) 
   fall: () => shout(words().fall[0]),
   curb: () => first('curb', 3) && tell(words().curb[0]),
   honk: () => first('honk') && tell(words().honk[0]),
+  unseen: () => first('unseen', 2) && tell(words().unseen[0]),
   road: () => first('road') && tell((!onCliff() && me().road) || words().road[0]),
 });
 
