@@ -17,7 +17,7 @@ Cars on sidewalks are not a local problem. Everything that makes the game look l
 
 ## Put it on GitHub Pages
 
-Push your copy to GitHub, then choose *Settings → Pages → Deploy from a branch → main → / (root)*. Change the addresses in the `og:` lines near the top of `index.html`, so that shared links show your picture, and the play links at the top of the READMEs.
+Delete the `CNAME` file, which holds the address of this game. Push your copy to GitHub, then choose *Settings → Pages → Deploy from a branch → main → / (root)*. Change the addresses in the `og:` lines near the top of `index.html`, so that shared links show your picture, and the play links at the top of the READMEs.
 
 ## What needs more than this folder
 

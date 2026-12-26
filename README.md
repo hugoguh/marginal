@@ -6,7 +6,7 @@ A satirical browser game. You are on foot, the bakery is about to close, and the
 
 ![A child steps into the road to get around a car parked on the sidewalk](docs/images/around.gif)
 
-**[Play it](https://hugoguh.github.io/marginal/)** in English or Portuguese, with a keyboard or on a phone.
+**[Play it](https://playmarginal.com/)** in English or Portuguese, with a keyboard or on a phone.
 
 [Ler em português](README.pt.md)
 
