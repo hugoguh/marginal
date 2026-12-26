@@ -1,0 +1,24 @@
+# Is the published game still there? GitHub sends an email when a run fails.
+# It asks from one place, so it sees an outage or a broken publish, not a limit that only some visitors hit.
+# GitHub switches schedules off after 60 days without activity: turn it on again in the Actions tab.
+name: site
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  up:
+    # a copy of the repository has its own address: change it here, and remove this line
+    if: github.repository == 'hugoguh/marginal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask for the page and the parts it cannot start without
+        env:
+          SITE: https://hugoguh.github.io/marginal/
+        run: |
+          for path in '' src/main.js vendor/three.min.js css/style.css; do
+            curl --fail --silent --show-error --retry 3 --retry-delay 20 --retry-all-errors --compressed --max-time 90 \
+              --output /dev/null "$SITE$path" || { echo "::error::$SITE$path did not load"; exit 1; }
+          done
