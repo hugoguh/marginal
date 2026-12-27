@@ -1,7 +1,7 @@
 /* The screens around the game: title, choosing, the end, and everything that must change with the language. */
 import { $, all, el, store } from './dom.js';
 import { i18n, LANGUAGES } from './i18n.js';
-import { CHARACTERS } from '../content/characters/index.js';
+import { CHARACTERS, lineUp } from '../content/characters/index.js';
 import { titleFor } from '../content/titles.js';
 import { RELEASE } from '../content/release.js';
 
@@ -14,10 +14,12 @@ export const show = (name) => {
 };
 export const showing = () => document.body.dataset.screen;
 
-/* who is in this release; a character with a season comes first in that month */
-const inSeason = (c) => c.season === new Date().getMonth() + 1;
+/* who is in this release; somebody in season comes first */
 const line = () =>
-  CHARACTERS.filter((c) => RELEASE.characters === 'all' || RELEASE.characters.includes(c.id)).sort((a, b) => inSeason(b) - inSeason(a));
+  lineUp(
+    CHARACTERS.filter((c) => RELEASE.characters === 'all' || RELEASE.characters.includes(c.id)),
+    new Date(),
+  );
 
 export function createScreens({ goal, onGoal, onChoose }) {
   function cards() {

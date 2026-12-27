@@ -13,5 +13,10 @@ import surfer from './surfer.js';
 import bike from './bike.js';
 import family from './family.js';
 
-export const CHARACTERS = [child, chair, pregnant, elder, parent, walker, judge, santa, pilar, surfer, bike, family];
+export const CHARACTERS = [child, chair, pregnant, elder, parent, walker, judge, pilar, surfer, bike, family, santa];
 export const byId = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
+
+/* somebody with a season comes first in that month, until it ends */
+export const inSeason = (c, today) => c.season === today.getMonth() + 1 && today.getDate() <= (c.seasonEnds || 31);
+/* the list as players see it on that day */
+export const lineUp = (characters, today) => [...characters].sort((a, b) => inSeason(b, today) - inSeason(a, today));
