@@ -107,6 +107,12 @@ export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wall
       p.res.push(ok);
       p.step++;
       if (self && p.step === 1) say('police', { got: 0, res: p.res, self });
+      /* they answered and are not coming. Half of those times they first ask the one thing that would bring them */
+      if (!ok && p.step === 2 && !self && r() < TUNE.garageAsk) {
+        p.asked = 0;
+        say('garage');
+        return;
+      }
       if (!ok && p.step < 3) {
         G.phone = null;
         say('police', { got: p.step - 1, res: p.res, self: self || undefined });
@@ -152,6 +158,15 @@ export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wall
     const p = G.phone;
     if (!p) return;
     p.t += dt;
+    /* the garage question, a line at a time. The call was already lost, so it costs no more patience */
+    if (p.asked !== undefined) {
+      if (p.t < TUNE.garageLine) return;
+      p.t = 0;
+      if (++p.asked < 3) return;
+      G.phone = null;
+      say('police', { got: 1, res: p.res, garage: true });
+      return;
+    }
     feel(-TUNE.drain.phone * dt);
     if (p.t < TUNE.ring) return;
     p.t = 0;

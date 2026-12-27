@@ -480,6 +480,11 @@ h2 {
 #phone li.n {
   background: #a93a3a;
 }
+#phone li.you {
+  background: #3f6f9a;
+  justify-content: flex-end;
+  text-align: right;
+}
 #phone li:empty {
   display: none;
 }

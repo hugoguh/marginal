@@ -13,6 +13,8 @@ export default {
       power: 'Turbo push',
       joke: 'Needs ramps. So will the car.',
       after: 'You did not go back to the ramp. The car did.',
+      /* the answer to the garage question */
+      garage: 'I have wheels too.',
       say: { turbo: 'TURBO', parked: 'PARKED IT FOR YOU' },
     },
     pt: {
@@ -21,6 +23,8 @@ export default {
       power: 'Empurrão turbo',
       joke: 'Precisa de rampas. O carro também vai precisar.',
       after: 'Não foi a Inês que voltou à rampa. Foi o carro.',
+      /* the answer to the garage question */
+      garage: 'Eu também tenho rodas.',
       say: { turbo: 'TURBO', parked: 'JÁ ESTÁ ESTACIONADO' },
     },
   },

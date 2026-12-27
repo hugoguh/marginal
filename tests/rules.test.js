@@ -836,3 +836,51 @@ test('nor is a hit away from the crossing, or long after', () => {
     assert.ok(hits.length && !hits[0].blind, `at ${x}, after ${wait} s`);
   }
 });
+
+/* a call they answer and then do not come to */
+const stoodUp = (seed, calls = 5) => {
+  const G = create({ who: 'child', seed, street: bare() });
+  Object.assign(G, { x: 3.4, calls, patience: 100 });
+  G.phone = { to: 'police', id: 1, step: 1, odds: [1, 0, 0], res: [true], t: 0 };
+  return G;
+};
+
+test('half the calls they will not come to get the garage question, then nobody comes', () => {
+  const N = 1000;
+  let asked = 0;
+  for (let seed = 1; seed <= N; seed++) {
+    const G = stoodUp(seed),
+      all = run(G, null, 7),
+      heard = all.filter((e) => e.t === 'police');
+    /* the question is announced, so that the waiting tune can stop */
+    assert.equal(all.filter((e) => e.t === 'garage').length, heard[0].garage ? 1 : 0);
+    assert.equal(heard.length, 1);
+    assert.equal(heard[0].got, 1);
+    assert.equal(G.phone, null);
+    assert.equal(G.S.cars.length, 1);
+    if (heard[0].garage) asked++;
+  }
+  assert.ok(asked / N > 0.45 && asked / N < 0.55, `got ${asked / N}`);
+});
+
+test('the garage question keeps the call open for its three lines, at no cost in patience', () => {
+  /* past the ringing, onto a call that did ask */
+  const G = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => stoodUp(seed)).find((g) => (run(g, null, 2.2), g.phone?.asked !== undefined));
+  assert.ok(G, 'no seed asked');
+  const { patience } = G,
+    heard = [];
+  let seconds = 0;
+  for (; G.phone && seconds < 8; seconds += 0.1) heard.push(...run(G, null, 0.1));
+  assert.ok(seconds > 3 && seconds < 4.5, `${seconds} s`);
+  assert.ok(G.patience >= patience - 0.25 * seconds - 0.1, 'the question drained patience');
+  assert.ok(heard.some((e) => e.t === 'police' && e.garage));
+});
+
+test('the first call of a walk never gets the garage question', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const G = create({ who: 'child', seed, street: bare() });
+    Object.assign(G, { x: 3.4, patience: 100 });
+    assert.ok(G.act('call'));
+    assert.ok(!run(G, null, 7).some((e) => e.garage));
+  }
+});

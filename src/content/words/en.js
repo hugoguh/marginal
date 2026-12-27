@@ -46,6 +46,8 @@ export default {
       end: ['The sidewalk ends? Where?', 'There is a budget. For a sign', 'Closing your ticket'],
       both: ['Police: paint? Ask the council', 'Council: a car? Ask the police', 'They agree on something'],
     },
+    /* they ask, you answer, they conclude */
+    garage: ['Is it blocking a garage?', 'No. Only people.', 'Then it is not urgent.'],
     yes: 'Yes',
     no: 'No',
   },
@@ -93,6 +95,8 @@ export default {
       'They towed it. Witnesses weep. A plaque is planned.',
     ],
     policelegal: 'They towed it. It was the one parked legally.',
+    /* after the garage question */
+    policegarage: 'Priority goes to whoever has wheels.',
     /* you called them about their own car: you hear it ring, they stay, they leave */
     policeself: [
       'There is a phone ringing inside that car.',

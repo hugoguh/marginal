@@ -47,6 +47,8 @@ export default {
       end: ['O passeio acaba? Onde?', 'Há verba. Para um sinal', 'A fechar o seu pedido'],
       both: ['Polícia: tinta? É com a câmara', 'Câmara: carro? É com a polícia', 'Chegam a acordo'],
     },
+    /* they ask, you answer, they conclude */
+    garage: ['Está a bloquear alguma garagem?', 'Não. Só pessoas.', 'Então não é urgente.'],
     yes: 'Sim',
     no: 'Não',
   },
@@ -94,6 +96,8 @@ export default {
       'Rebocaram-no. Há testemunhas a chorar. Vai haver placa.',
     ],
     policelegal: 'Rebocaram-no. Era o que estava bem estacionado.',
+    /* after the garage question */
+    policegarage: 'Prioridade a quem tem rodas.',
     policeself: [
       'Há um telefone a tocar dentro daquele carro.',
       'Atenderam. “Estamos aqui em serviço.”',

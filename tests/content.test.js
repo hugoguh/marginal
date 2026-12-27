@@ -202,3 +202,8 @@ test('what belongs on the sidewalk has its own words for a bump', () => {
   for (const [kind, prop] of Object.entries(PROPS))
     if (prop.belongs) for (const words of Object.values(LANGUAGES)) assert.ok(Array.isArray(words.say[kind]) && words.say[kind][0], kind);
 });
+
+test('whoever is on wheels has their own answer to the garage question', () => {
+  for (const { id, words } of CHARACTERS)
+    for (const lang of Object.keys(LANGUAGES)) assert.equal(Boolean(words[lang].garage), ['chair', 'bike', 'parent'].includes(id), `${id} ${lang}`);
+});

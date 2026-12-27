@@ -14,6 +14,8 @@ export default {
       power: 'Ferry horn',
       joke: 'Knows the law by heart. Also has a horn.',
       after: 'The ferry leaves at two. The car left sooner.',
+      /* the answer to the garage question */
+      garage: 'I have wheels too.',
       say: { ring: 'RING RING', so: 'SO WHAT?', horn: 'POOOOOOH!', run: 'AAAAH!' },
       start: 'He is 9 and allowed on the sidewalk. He checked. Twice.',
       road: 'The one safe place for him has a car on it. So: traffic.',
@@ -24,6 +26,8 @@ export default {
       power: 'Buzina de barco',
       joke: 'Sabe a lei de cor. E tem buzina.',
       after: 'O barco sai às duas. O carro saiu mais cedo.',
+      /* the answer to the garage question */
+      garage: 'Eu também tenho rodas.',
       say: { ring: 'TRIM TRIM', so: 'E ENTÃO?', horn: 'PÓÓÓÓÓÓ!', run: 'AAAAH!' },
       start: 'Tem 9 anos e pode andar no passeio. Ele confirmou. Duas vezes.',
       road: 'O único sítio seguro para ele tem um carro em cima. Lá vai pela estrada.',

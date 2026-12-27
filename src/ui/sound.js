@@ -100,6 +100,10 @@ const S = {
     }
     S.hold(true);
   },
+  /* they are talking now: no more waiting tune */
+  garage() {
+    S.hold(false);
+  },
   police() {
     S.hold(false);
     for (let i = 0; i < 4; i++) tone(i % 2 ? 740 : 990, i * 0.2, 0.2, 'triangle', 0.4);

@@ -437,3 +437,24 @@ test('the camera goes to look at the police parking, in every view, and comes ba
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the garage question takes over the call panel, line by line, and fits a small phone', async () => {
+  for (const [who, locale, reply] of [
+    ['child', 'en-US', 'No. Only people.'],
+    ['chair', 'pt-PT', 'Eu também tenho rodas.'],
+  ]) {
+    const { page, context, errors } = await open({ size: SCREENS['small phone, upright'], locale, touch: true });
+    await behindACar(page, who);
+    await page.evaluate(() => {
+      const { G } = globalThis.Game;
+      G.phone = { to: 'police', id: -1, step: 2, odds: [1, 0.6, 0], res: [true, false], asked: 0, t: 0 };
+    });
+    await page.locator('#phone li.you', { hasText: reply }).waitFor({ timeout: 20000 });
+    await page.locator('#phone li', { hasText: /urgent/i }).waitFor({ timeout: 20000 });
+    const box = await page.locator('#phone').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 360 && box.y + box.height <= 640, JSON.stringify(box));
+    await page.locator('#phone').waitFor({ state: 'hidden', timeout: 20000 });
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});

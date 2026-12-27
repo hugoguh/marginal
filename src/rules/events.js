@@ -11,7 +11,9 @@ export const EVENTS = {
   power: ['id', 'who', 'turn'],
   favor: ['id', 'on', 'by'],
   phone: ['to'],
-  police: ['got', 'id', 'vip', 'res', 'legal', 'self'],
+  /* the police start asking about a garage */
+  garage: [],
+  police: ['got', 'id', 'vip', 'res', 'legal', 'self', 'garage'],
   ticket: ['id', 'n', 'vip', 'back', 'about'],
   unpainted: ['x', 'n'],
   deadend: ['id', 'n', 'vip', 'back'],

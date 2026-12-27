@@ -13,6 +13,8 @@ export default {
       power: 'Wakes the twins',
       joke: 'There is no undo.',
       after: 'The car is now a matter for the coast guard.',
+      /* the answer to the garage question */
+      garage: 'The stroller has wheels too.',
       say: { waah: 'WAAAAAH', asleep: 'ASLEEP AGAIN' },
     },
     pt: {
@@ -21,6 +23,8 @@ export default {
       power: 'Acorda os gémeos',
       joke: 'Depois não há volta a dar.',
       after: 'O carro passou a ser assunto da guarda costeira.',
+      /* the answer to the garage question */
+      garage: 'O carrinho também tem rodas.',
       say: { waah: 'UÁÁÁÁÁ', asleep: 'JÁ DORMEM' },
     },
   },
