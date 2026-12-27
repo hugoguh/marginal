@@ -6,7 +6,6 @@ export default {
       win: ['Trouxe o pão', 'A padaria estava quase a fechar. O passeio já tinha fechado.'],
       closed: ['A padaria fechou', 'Perdeu contra 140 metros. A carrinha do pão está no passeio.'],
     },
-    school: { win: ['Chegou à escola', 'A pé. A professora perguntou se o carro avariou.'] },
   },
   tooNarrow: 'Estreito demais para si',
   say: {

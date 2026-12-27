@@ -150,17 +150,11 @@ export function createVehicles(kit) {
       m = o;
     }
     m.roof = roof;
-    if (c.hazards) {
-      m.hazardLights = hazard();
-      m.add(m.hazardLights);
-    }
     m.position.set(c.x, c.tilt ? 0.075 : CURB, c.z);
     if (c.tilt) {
       m.rotation.x = 0.085;
-      if (!m.hazardLights) {
-        m.hazardLights = hazard();
-        m.add(m.hazardLights);
-      }
+      m.hazardLights = hazard();
+      m.add(m.hazardLights);
     }
     if (c.crowned) {
       m.crown = crownMesh();
