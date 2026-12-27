@@ -16,7 +16,9 @@ export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wall
     if (back) G.safe = { x: G.x, z: G.z };
     G.vx = G.vz = 0;
     S.signs.push(s);
-    G.show = G.lock = TUNE.lock.sign;
+    /* never shorter than a wait already under way */
+    G.show = Math.max(G.show, TUNE.lock.sign);
+    G.lock = Math.max(G.lock, TUNE.lock.sign);
     return { id: s.id, back };
   };
   /* a warning belongs before the thing it warns about, with room for you before the warning, and room to get from one
@@ -148,7 +150,9 @@ export function createCalls({ G, S, W, r, say, feel, soothe, newId, solids, wall
           S.cars.push(q);
           /* as for a sign: everybody stops to look, and the clock waits */
           G.vx = G.vz = 0;
-          G.show = G.lock = TUNE.lock.police;
+          /* never shorter than a wait already under way */
+          G.show = Math.max(G.show, TUNE.lock.police);
+          G.lock = Math.max(G.lock, TUNE.lock.police);
           say('police', { got: 2, id: q.id });
         } else say('police', { got: 1 });
       }

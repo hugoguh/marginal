@@ -21,6 +21,8 @@ export const createLines = ({ words, me, tell, recite, shout, first, onCliff }) 
   },
   /* one line, or one for each turn of somebody with more than one power */
   power(e) {
+    /* somebody whose power says it all has no line */
+    if (!me().after) return;
     const after = [me().after].flat();
     shout(after[e.turn % after.length]);
   },

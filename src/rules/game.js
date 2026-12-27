@@ -138,7 +138,7 @@ export function create(opts = {}) {
       if (!crossing) feel(-TUNE.drain.idle * dt);
       if (G.onRoad && !crossing) {
         G.roadTime += dt;
-        feel(-TUNE.drain.road * dt);
+        feel(-TUNE.drain.road * (W.roadCost || 1) * dt);
       }
       /* the road: traffic, or an abyss */
       if (G.cliff) {

@@ -51,15 +51,18 @@ export function createTrail(length = 4) {
 
 /* One who comes along. It has a place it likes, next to the walker, and takes it when there is room there and a little
    further on. If not, it falls in behind. long, wide: from its middle to nose or tail, and to a side. her: the same
-   for the walker, nobody stands on her */
-export function createFollower({ long, wide, her }) {
+   for the walker, nobody stands on her. back: how far behind it walks when it cannot be beside her.
+   inner: never further toward the road than she is, as for a child */
+export function createFollower({ long, wide, her, back = 1, inner = false }) {
   const trail = createTrail();
   let off = null,
     last = null,
     was = null,
     wait = 0;
   /* walker: x, z and ang (where she looks). liked: x, z and turn, seen from her. The answer is on the street */
-  return function step({ world, x, z, ang, liked, abyss, dt }) {
+  /* others: boxes of the rest of the party, not to be stood on. bunch: a place close by her, on the street, to take
+     whatever is there, as when she is in the road */
+  return function step({ world, x, z, ang, liked, abyss, dt, others = [], bunch = null }) {
     const moved = was ? Math.hypot(x - was.x, z - was.z) : 0;
     /* the rules moved her in one go, or took her through a house: the way behind is not a way any more */
     if (moved > Math.max(0.25, 12 * dt)) trail.reset();
@@ -70,7 +73,10 @@ export function createFollower({ long, wide, her }) {
       at = (p) => ({ x: x + p.x * c + p.z * s, z: z - p.x * s + p.z * c, turn: ang + p.turn }),
       clearOfHer = (p) => {
         const { hx, hz } = boxOf(long, wide, p.turn);
-        return Math.abs(p.x - x) >= hx + her.hx || Math.abs(p.z - z) >= hz + her.hz;
+        return (
+          (!inner || p.z <= z + 0.001) &&
+          [{ x, z, hx: her.hx, hz: her.hz }, ...others].every((o) => Math.abs(p.x - o.x) >= hx + o.hx || Math.abs(p.z - o.z) >= hz + o.hz)
+        );
       },
       clearOfThings = (p) => free(world, p.x, p.z, boxOf(long, wide, p.turn), abyss),
       fits = (p) => clearOfHer(p) && clearOfThings(p);
@@ -80,8 +86,8 @@ export function createFollower({ long, wide, her }) {
       /* look ahead by about half a second, so as to move over before getting there */
       far = Math.max(0.5, Math.min(1.5, (moved / dt) * 0.45)),
       ahead = { ...beside, x: beside.x + s * far, z: beside.z + c * far };
-    let to = hold ? last : null;
-    if (fits(beside) && fits(ahead)) {
+    let to = bunch ? { x: x + bunch.x, z: z + bunch.z, turn: ang } : hold ? last : null;
+    if (!bunch && fits(beside) && fits(ahead)) {
       /* and do not hop back and forth between two cars */
       wait = Math.max(0, wait - dt);
       if (!wait) to ||= beside;
@@ -96,12 +102,12 @@ export function createFollower({ long, wide, her }) {
       }
       return null;
     };
-    to ||= behind([1, 1.3, 1.7]);
+    to ||= behind([back, back + 0.3, back + 0.7]);
     /* or stay where he is, or further back still */
     if (!to && last && Math.hypot(last.x - x, last.z - z) < 2 && fits(last)) to = last;
-    to ||= behind([2.2, 2.8, 3.4]);
+    to ||= behind([back + 1.2, back + 1.8, back + 2.4]);
     /* or ahead of her, when she has turned back into a narrow place */
-    to ||= [1, 1.4, 1.9].map((d) => ({ x: x + s * d, z: z + c * d, turn: ang })).find(fits);
+    to ||= [back, back + 0.4, back + 0.9].map((d) => ({ x: x + s * d, z: z + c * d, turn: ang })).find(fits);
     /* no room clear of her: rather near her than inside a car */
     to ||= behind([0.7, 0.45, 0.2], clearOfThings);
     /* no room at all: at her heels, a whole length back */
@@ -109,6 +115,7 @@ export function createFollower({ long, wide, her }) {
       to = { x: x - s * (long + her.hx), z: z - c * (long + her.hx), turn: ang };
       if (abyss) to.z = Math.min(to.z, -boxOf(long, wide, ang).hz);
     }
+    if (inner && to.z > z) to = { ...to, z };
     /* move there smoothly and no faster than a dog runs. Measured from her, so that walking does not leave him behind */
     const goal = { x: to.x - x, z: to.z - z };
     if (!off) {
@@ -137,6 +144,7 @@ export function createFollower({ long, wide, her }) {
         if (Math.hypot(goal.x - off.x, goal.z - off.z) < 0.25) off = goal;
         if (!clearOfThings({ x: x + off.x, z: z + off.z, turn })) used = to.turn;
       }
+      if (inner) off = { x: off.x, z: Math.min(off.z, 0) };
       last = { x: x + off.x, z: z + off.z, turn: used };
     }
     return { x: x + off.x, z: z + off.z, turn: last.turn };

@@ -11,6 +11,7 @@ import santa from './santa.js';
 import pilar from './pilar.js';
 import surfer from './surfer.js';
 import bike from './bike.js';
+import family from './family.js';
 
-export const CHARACTERS = [child, chair, pregnant, elder, parent, walker, judge, santa, pilar, surfer, bike];
+export const CHARACTERS = [child, chair, pregnant, elder, parent, walker, judge, santa, pilar, surfer, bike, family];
 export const byId = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
