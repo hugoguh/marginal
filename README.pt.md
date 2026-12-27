@@ -14,7 +14,7 @@ Um jogo satírico para o navegador. Vais a pé, a padaria está quase a fechar, 
 
 A sátira nasce de uma frustração do dia a dia: o autor vive nos Açores, onde este é um problema permanente.
 
-No jogo podes ser onze pessoas na mesma rua. Cada uma tem uma largura real: a passagem que serve a uma é uma parede para outra. Aqui, uma cadeira de rodas tem 66 cm e um carrinho de gémeos 72 cm.
+No jogo podes ser doze pessoas na mesma rua. Cada uma tem uma largura real: a passagem que serve a uma é uma parede para outra. Aqui, uma cadeira de rodas tem 66 cm e um carrinho de gémeos 72 cm.
 
 ## O que se pode fazer
 

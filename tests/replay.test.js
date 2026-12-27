@@ -18,6 +18,7 @@ const RECORDED = {
   pilar: '08cb1dc5b166',
   surfer: '95cdb93f6628',
   bike: 'cbff996dba6e',
+  family: '57f7781a781c',
 };
 
 test('recorded walks still go exactly the same way', () => {

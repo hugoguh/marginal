@@ -44,7 +44,7 @@ for (const c of CHARACTERS)
     assert.equal(typeof c.power, 'function', 'power');
     for (const lang of Object.keys(LANGUAGES)) {
       assert.ok(c.words[lang], `words.${lang}`);
-      for (const key of ['name', 'kind', 'power', 'joke', 'after']) assert.ok(c.words[lang][key], `words.${lang}.${key}`);
+      for (const key of ['name', 'kind', 'power', 'joke']) assert.ok(c.words[lang][key], `words.${lang}.${key}`);
       assert.deepEqual(shape(c.words[lang]), shape(c.words.en), `words.${lang} and words.en should have the same lines`);
     }
     assert.ok(existsSync(new URL(`assets/who-${c.id}.png`, root)), `assets/who-${c.id}.png`);

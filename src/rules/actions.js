@@ -88,6 +88,8 @@ export function createActions({ G, S, W, r, character, say, feel, soothe, streak
     if (id === 'power') {
       G.charge = 0;
       G.lock = character.powerTime;
+      /* some powers are not on the clock: it waits, and so does patience, as while a sign comes down */
+      if (W.stopsClock) G.show = G.lock;
       soothe(TUNE.gain.power);
       n.ref.state = 'leaving';
       say('power', { id: n.ref.id, who: G.who, turn: G.powers++ });

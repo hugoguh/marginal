@@ -14,7 +14,7 @@ A satirical browser game. You are on foot, the bakery is about to close, and the
 
 The satire comes from everyday frustration: the author lives in the Azores, where this is a familiar problem.
 
-The game lets you be eleven people on the same street. Each has a real body width, so a gap that is a squeeze for one is a wall for another. A wheelchair is 66 cm wide here, a twin stroller 72 cm.
+The game lets you be twelve people on the same street. Each has a real body width, so a gap that is a squeeze for one is a wall for another. A wheelchair is 66 cm wide here, a twin stroller 72 cm.
 
 ## What you can do
 
