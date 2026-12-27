@@ -265,7 +265,7 @@ $('oCalm').onchange = (e) => {
 };
 $('dPause').addEventListener('close', () => {
   paused = false;
-  if (G.phone && showing() === 'play') Sound.hold();
+  if (G.phone && G.phone.asked === undefined && showing() === 'play') Sound.hold();
   last = performance.now();
   if (showing() === 'play') canvas.focus();
 });

@@ -15,6 +15,9 @@ export const TUNE = {
   police: [0.6, 0.35, 0.15],
   /* called about their own car, they take it away this often */
   policeOwnCar: 0.6,
+  /* how often a call they will not come to gets the garage question, and seconds for each of its three lines */
+  garageAsk: 0.5,
+  garageLine: 1.3,
   ring: 2.1,
   lock: { crown: 1.0, favor: 3.9, sign: 3.4, police: 3.0 },
   visit: 3.0,

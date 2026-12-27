@@ -141,7 +141,17 @@ export function createHud({ onAction, onPowerReady }) {
     const police = call.to === 'police',
       steps = W.steps[call.to];
     write(box.children[0], W[call.to]);
-    write(box.children[1], W.ring + '.'.repeat(1 + (Math.floor(G.t * 2) % 3)));
+    const asked = call.asked !== undefined;
+    write(box.children[1], asked ? '' : W.ring + '.'.repeat(1 + (Math.floor(G.t * 2) % 3)));
+    /* the garage question takes the place of the three steps. The second line is yours, in your own words if you have them */
+    if (asked) {
+      const lines = [W.garage[0], (i18n.walker && i18n.who(i18n.walker).garage) || W.garage[1], W.garage[2]];
+      all('#phone li').forEach((li, i) => {
+        li.className = i === 1 ? 'you' : 'them';
+        write(li, i > call.asked ? '' : lines[i]);
+      });
+      return;
+    }
     all('#phone li').forEach((li, i) => {
       const answer = call.res[i],
         known = answer !== undefined;
