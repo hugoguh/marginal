@@ -4,6 +4,9 @@ export const TUNE = {
   time: 180,
   length: 128,
   wall: -2.6,
+  /* a window shutter beside a parked car. reach: how far it swings out. gap: the car-to-wall distances that get one.
+     lead: it stirs when your body is this many seconds of walking away, so the quick ones do not slip past. warn, open, swing: seconds */
+  shutter: { reach: 0.5, gap: [0.55, 1.25], lead: 0.6, warn: 0.45, swing: 0.2, open: 2 },
   dt: 1 / 60,
   drain: { idle: 0.25, road: 3, phone: 0.6 },
   hurt: { bump: 2, door: 5, traffic: 16, fall: 14, curb: 1, honk: 2 },

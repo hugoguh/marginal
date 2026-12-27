@@ -250,12 +250,13 @@ for (const { id: who } of CHARACTERS) {
     }
   });
 
-  test(`${who}: a door always lets you go in the end`, () => {
+  test(`${who}: a shutter always lets you go in the end`, () => {
     const S = bare();
     S.cars = [];
-    S.doors = [{ x: 6, z: -2.6, reach: 1.25, hx: 0.12, period: 5, phase: 0, open: 0 }];
+    S.doors = [{ x: 6, z: -2.6, reach: 0.5, hx: 0.12, open: 1, since: null, done: true }];
     const G = create({ who, street: S, untimed: true, steady: true });
-    for (let s = 0; s < 20; s++) {
+    /* open for good is the worst it can do: the car is gone, so there is room beside it */
+    for (let n = 0; n < 20; n++) {
       G.patience = 95;
       run(G, forward, 1);
     }

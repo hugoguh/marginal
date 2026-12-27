@@ -1,4 +1,4 @@
-/* The street itself: ground, buildings, the far side, hills and sky, doors, pastries, and the abyss. */
+/* The street itself: ground, buildings, the far side, hills and sky, shutters, pastries, and the abyss. */
 import { TUNE } from '../rules/tune.js';
 import { PROPS } from '../content/props.js';
 import { ERRANDS } from '../content/errands.js';
@@ -154,9 +154,10 @@ export function createScenery(kit) {
      o goes on to house(), stoneWall() and hedge(), so that they also work across the road */
   const kinds = {
     house(place) {
-      const { m, s } = place,
-        doorsAt = s.doors ? street.doors.filter((d) => d.x > s.x0 && d.x < s.x1).map((d) => d.x + 0.62) : null;
-      dwelling(place, null, { ...(doorsAt ? { doorsAt, flush: 1 } : {}), ...(s.garage ? { garageAt: s.garage } : {}) });
+      const { m, s, far } = place,
+        /* the windows whose shutters move, by their middle */
+        hatches = far ? [] : street.doors.filter((d) => d.x > s.x0 && d.x < s.x1).map((d) => d.x + 0.25);
+      dwelling(place, null, { hatches, ...(s.garage ? { garageAt: s.garage } : {}) });
       if (s.garage) garageDoor(m, s);
     },
     /* sticks out over the sidewalk, with a door in each side */
@@ -376,15 +377,13 @@ export function createScenery(kit) {
     .box(0, -0.1, -0.36, 1.5, 0.08, 0.32, '#c49a60')
     .done();
   scene.add(plank);
-  /* swinging doors */
+  /* the shutters that open: one leaf each, hinged on the left of its window */
   const doorMeshes = street.doors.map((d) => {
     const group = new T.Group(),
       m = new MeshBuilder();
-    m.box(0.6, 0.2, 0, 1.2, 2.4, 0.09, '#2a6b52')
-      .box(1.05, 1.2, 0.08, 0.08, 0.08, 0.08, '#e2c25a')
-      .box(1.05, 1.2, -0.08, 0.08, 0.08, 0.08, '#e2c25a');
-    for (let k = 0; k < 3; k++)
-      m.box(0.6, 0.36 + k * 0.72, 0.05, 0.8, 0.56, 0.02, '#1f5641').box(0.6, 0.36 + k * 0.72, -0.05, 0.8, 0.56, 0.02, '#1f5641');
+    m.box(0.25, 1.15, 0, 0.5, 1.45, 0.09, '#2a6b52');
+    for (let k = 1; k < 9; k++)
+      m.box(0.25, 1.15 + k * 0.17, 0.05, 0.38, 0.03, 0.02, '#1f4f3d').box(0.25, 1.15 + k * 0.17, -0.05, 0.38, 0.03, 0.02, '#1f4f3d');
     group.add(m.done());
     group.position.set(d.x, 0, d.z);
     const w = plate(['!'], '#2a1f45', '#ffd23f', 0.4, { glow: 1, pad: 1, border: '#2a1f45', two: 1 });

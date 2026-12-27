@@ -77,13 +77,23 @@ export function create(opts = {}) {
   }
   const { feel, soothe, stepPhone, look, walk, restWalking, stepPlank, newPlank, crossingUnderfoot, restTraffic, stepTraffic } = kit;
 
+  /* shutters stir when somebody comes into the gap beside them, open once, and stay shut after */
   const stepDoors = () => {
+    const { lead, warn, swing, open } = TUNE.shutter;
     for (const d of S.doors) {
-      const u = (G.t + d.phase) % d.period,
+      if (d.done) continue;
+      if (d.since === null) {
+        const car = S.cars.find((c) => c.id === d.car);
+        /* no car, no gap: a towed car takes the trap with it */
+        if (car && car.state === 'solid' && Math.abs(d.x - G.x - W.ox) - W.hx < W.v * lead && G.z < car.z) d.since = G.t;
+        continue;
+      }
+      const u = G.t - d.since - warn,
         was = d.open;
-      d.open = u < 0.28 ? u / 0.28 : u < 1.35 ? 1 : u < 1.75 ? 1 - (u - 1.35) / 0.4 : 0;
-      d.warn = u > d.period - 0.7;
-      if (was === 0 && d.open > 0 && Math.abs(d.x - G.x) < 9) say('door', { x: d.x });
+      d.warn = u < 0;
+      d.open = u < 0 ? 0 : u < swing ? u / swing : u < swing + open ? 1 : Math.max(0, 1 - (u - swing - open) / (swing * 2));
+      if (was === 0 && d.open > 0) say('door', { x: d.x });
+      if (u > swing * 3 + open) d.done = true;
     }
   };
   /* through somebody's living room */

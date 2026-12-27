@@ -1,4 +1,4 @@
-/* Walking: how fast, where it stops, the curb for wheels, doors that push, tight gaps, and planks over the abyss.
+/* Walking: how fast, where it stops, the curb for wheels, shutters that push, tight gaps, and planks over the abyss.
    Needs from the rules kit: G, W, say, feel, soothe, streak, endStreak, solids, wallAt, atRamp, box, edge, clear. */
 import { TUNE } from './tune.js';
 import { hit } from './space.js';
@@ -133,7 +133,7 @@ export function createWalking({ G, W, say, feel, soothe, streak, endStreak, soli
         say('bump', { on: 'door' });
       }
     }
-    /* a door that opens into you pushes you along */
+    /* a shutter that opens into you pushes you along. "door" is its name in the rules */
     const stuck = solids.find((q) => q.k === 'door' && hit(box(nx, nz), q));
     if (stuck) {
       nx -= (nx + W.ox < stuck.x ? 1 : -1) * 2.4 * dt;

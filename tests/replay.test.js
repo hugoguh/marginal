@@ -11,14 +11,14 @@ const RECORDED = {
   chair: 'e8d4f44bfd52',
   pregnant: '963db0a42f2b',
   elder: '0a6f58275890',
-  parent: 'f942e44579e4',
+  parent: 'aca6e43c5b53',
   walker: 'd58255bfbced',
   judge: '37605b318188',
-  santa: '979b38e8d8d8',
   pilar: '08cb1dc5b166',
   surfer: '95cdb93f6628',
   bike: 'cbff996dba6e',
   family: '57f7781a781c',
+  santa: '979b38e8d8d8',
 };
 
 test('recorded walks still go exactly the same way', () => {

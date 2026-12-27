@@ -136,7 +136,7 @@ export default {
     hidhit: ['O carro estacionado tapava a vista. O condutor só deu conta tarde.'],
     fall: ['A estrada não está ali para ti.'],
     curb: ['Rodas precisam de rampa. Procura o lancil amarelo.'],
-    door: ['Uma porta. Abre para fora, como as outras.'],
+    door: ['O carro está bem. A minha cabeça, nem por isso.'],
     post: ['Um poste, mesmo onde ias passar.'],
     car: ['Tocaste no carro. O carro está bem. Tu não.'],
     sign: ['O sinal dá-te as boas-vindas.'],
@@ -181,9 +181,9 @@ export default {
   homeandroid: 'Android: menu ⋮ e depois «Adicionar ao ecrã principal» ou «Instalar».',
   newTitle: 'Novidades',
   news: {
+    '0.6.1': 'Há portadas a abrir junto aos carros estacionados. Cuidado com a cabeça.',
     '0.6.0': 'Um pai, dois miúdos e uma máquina de gancho. O cão já contorna as coisas.',
     '0.5.5': 'A polícia pode perguntar se o carro bloqueia alguma garagem.',
-    '0.5.3': 'O jogo agora diz quando foi um carro estacionado a esconder-te do condutor.',
   },
   howto: [
     'Chega a horas, e antes de perderes a paciência.',
