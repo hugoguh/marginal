@@ -176,8 +176,9 @@ export default {
   savehow: 'Para guardar, prime a imagem sem largar ou clica com o botão direito.',
   copytext: 'Copiar o texto',
   copied: 'Copiado',
-  homehow:
-    'Para o ter no telemóvel como uma aplicação: no iPhone, Partilhar e depois «Adicionar ao ecrã principal». No Android, menu ⋮ e depois «Adicionar ao ecrã principal» ou «Instalar».',
+  homehead: 'Marginal no telemóvel',
+  homeios: 'iPhone: Partilhar {share} e depois «Adicionar ao ecrã principal» {plus}',
+  homeandroid: 'Android: menu ⋮ e depois «Adicionar ao ecrã principal» ou «Instalar».',
   newTitle: 'Novidades',
   news: {
     '0.6.0': 'Um pai, dois miúdos e uma máquina de gancho. O cão já contorna as coisas.',

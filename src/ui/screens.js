@@ -5,6 +5,14 @@ import { CHARACTERS, lineUp } from '../content/characters/index.js';
 import { titleFor } from '../content/titles.js';
 import { RELEASE } from '../content/release.js';
 
+/* a sentence with {symbols} in it. A symbol never wraps away from the word before it */
+const symbol = (name) => $('symbols').content.querySelector(`[data-symbol="${name}"]`).cloneNode(true);
+const withSymbols = (text) =>
+  text.split(/(\S+ \{\w+\}\S*)/).map((part, i) => {
+    if (!(i % 2)) return part;
+    const [, word, name, after] = part.match(/^(\S+) \{(\w+)\}(\S*)$/);
+    return el('span', { className: 'whole' }, `${word} `, symbol(name), after);
+  });
 const at = (path) => path.split('.').reduce((o, key) => o[key], i18n.words);
 export const narrowest = (G) => (G.narrow ? G.narrow + ' cm' : i18n.words.none);
 /* arriving and being late depend on the errand; running out of patience does not */
@@ -72,6 +80,8 @@ export function createScreens({ goal, onGoal, onChoose }) {
       $('howto').replaceChildren(...L.howto.map((text) => el('li', text)));
       /* nothing to add when it was already opened from the home screen */
       $('homehow').hidden = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+      $('homeios').replaceChildren(...withSymbols(L.homeios));
+      $('homeandroid').textContent = L.homeandroid;
       $('news').firstElementChild.textContent = `${L.newTitle} (${RELEASE.version})`;
       $('news').lastElementChild.replaceChildren(...RELEASE.news.map((version) => el('li', null, el('b', version), ` ${L.news[version]}`)));
       for (const list of all('.keys')) list.replaceChildren(...L.keys.flatMap(([key, use]) => [el('b', key), el('span', use)]));

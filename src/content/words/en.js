@@ -3,8 +3,9 @@
 export default {
   play: 'Start walking',
   how: 'How to play',
-  homehow:
-    'To keep it on your phone like an app: on iPhone, Share, then Add to Home Screen. On Android, the ⋮ menu, then Add to Home screen or Install app.',
+  homehead: 'Marginal on your phone',
+  homeios: 'iPhone: Share {share}, then Add to Home Screen {plus}',
+  homeandroid: 'Android: menu ⋮, then Add to Home screen or Install app.',
   newTitle: "What's new",
   news: {
     '0.6.0': 'A dad, two kids and a claw machine. The dog now goes round things.',
