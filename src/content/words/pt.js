@@ -176,6 +176,14 @@ export default {
   savehow: 'Para guardar, prime a imagem sem largar ou clica com o botão direito.',
   copytext: 'Copiar o texto',
   copied: 'Copiado',
+  homehow:
+    'Para o ter no telemóvel como uma aplicação: no iPhone, Partilhar e depois «Adicionar ao ecrã principal». No Android, menu ⋮ e depois «Adicionar ao ecrã principal» ou «Instalar».',
+  newTitle: 'Novidades',
+  news: {
+    '0.6.0': 'Um pai, dois miúdos e uma máquina de gancho. O cão já contorna as coisas.',
+    '0.5.5': 'A polícia pode perguntar se o carro bloqueia alguma garagem.',
+    '0.5.3': 'O jogo agora diz quando foi um carro estacionado a esconder-te do condutor.',
+  },
   howto: [
     'Chega a horas, e antes de perderes a paciência.',
     'Passa por onde couberes. Quando não couberes, tens a estrada, e a estrada tem trânsito.',

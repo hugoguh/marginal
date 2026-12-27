@@ -70,6 +70,10 @@ export function createScreens({ goal, onGoal, onChoose }) {
       $('bShare').hidden = !RELEASE.share;
       $('errand').hidden = RELEASE.errands.length < 2;
       $('howto').replaceChildren(...L.howto.map((text) => el('li', text)));
+      /* nothing to add when it was already opened from the home screen */
+      $('homehow').hidden = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+      $('news').firstElementChild.textContent = `${L.newTitle} (${RELEASE.version})`;
+      $('news').lastElementChild.replaceChildren(...RELEASE.news.map((version) => el('li', null, el('b', version), ` ${L.news[version]}`)));
       for (const list of all('.keys')) list.replaceChildren(...L.keys.flatMap(([key, use]) => [el('b', key), el('span', use)]));
     },
     choose() {
