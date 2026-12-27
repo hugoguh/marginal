@@ -3,6 +3,15 @@
 export default {
   play: 'Start walking',
   how: 'How to play',
+  homehead: 'Marginal on your phone',
+  homeios: 'iPhone: Share {share}, then Add to Home Screen {plus}',
+  homeandroid: 'Android: menu ⋮, then Add to Home screen or Install app.',
+  newTitle: "What's new",
+  news: {
+    '0.6.0': 'A dad, two kids and a claw machine. The dog now goes round things.',
+    '0.5.5': 'The police may ask if the car is blocking a garage.',
+    '0.5.3': 'The game now says when a parked car hid you from a driver.',
+  },
   self: 'English',
   fiction: 'A work of fiction. The sidewalks are based on a true story.',
   choose: 'Who is walking?',

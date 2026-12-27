@@ -15,7 +15,7 @@ import { PROPS } from '../src/content/props.js';
 import { CAMERAS } from '../src/content/cameras.js';
 import { EVENTS } from '../src/rules/events.js';
 import { TUNE } from '../src/rules/tune.js';
-import { LANGUAGES } from '../src/ui/i18n.js';
+import { FORMAL, LANGUAGES } from '../src/ui/i18n.js';
 import { Sound } from '../src/ui/sound.js';
 import { createLines } from '../src/ui/narrator.js';
 import { createReactions } from '../src/view/reactions.js';
@@ -218,4 +218,12 @@ test('Santa comes first until Christmas, and last after it', () => {
     [11, 30],
   ])
     assert.equal(on(month, day).at(-1), 'santa', `${day}/${month}`);
+});
+
+test('"What\'s new" is up to date, short and in every language', () => {
+  assert.equal(RELEASE.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
+  assert.equal(RELEASE.news[0], RELEASE.version);
+  assert.ok(RELEASE.news.length <= 3);
+  for (const words of [...Object.values(LANGUAGES), ...Object.values(FORMAL)])
+    for (const version of RELEASE.news) assert.ok(words.news[version], version);
 });

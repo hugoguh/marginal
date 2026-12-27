@@ -396,6 +396,81 @@ test('the page speaks formally to the judge, and goes back to "tu" afterwards', 
   await context.close();
 });
 
+test('How to play lists what is new, closed until asked for, in both languages', async () => {
+  const { page, context, errors } = await open({ locale: 'en-GB' });
+  await page.locator('[data-t="how"]').first().click();
+  const news = page.locator('#news');
+  assert.equal(await news.evaluate((d) => d.open), false);
+  assert.equal(await news.locator('li').first().isVisible(), false);
+  await news.locator('summary').click();
+  assert.equal(await news.locator('summary').textContent(), `What's new (${RELEASE.version})`);
+  assert.equal(await news.locator('li').count(), RELEASE.news.length);
+  assert.equal(await news.locator('li').first().isVisible(), true);
+  await page.keyboard.press('Escape');
+  await page.locator('#bLang').click();
+  assert.match(await news.locator('summary').textContent(), /^Novidades/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('How to play says how to add it to the home screen, unless it was opened from there', async () => {
+  for (const installed of [false, true]) {
+    const { page, context, errors } = await open();
+    if (installed) {
+      /* what an iPhone says when the page was opened from the home screen */
+      await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+      await page.reload();
+      await showing(page, 'title');
+    }
+    await page.locator('[data-t="how"]').first().click();
+    assert.equal(await page.locator('#homehow').isVisible(), !installed);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
+test('the home screen box has the icon, and a symbol beside what to tap', async () => {
+  const { page, context, errors } = await open({ locale: 'en-GB', size: [390, 760] });
+  await page.locator('[data-t="how"]').first().click();
+  assert.equal(await page.locator('#homehow b').textContent(), 'Marginal on your phone');
+  assert.equal(await page.locator('#homehow img').evaluate((i) => i.naturalWidth > 0 && i.clientWidth), 36);
+  assert.equal(await page.locator('#homeios svg').count(), 2);
+  assert.equal(await page.locator('#homeandroid svg').count(), 0);
+  assert.ok(!(await page.locator('#homehow').textContent()).includes('{'));
+  await page.keyboard.press('Escape');
+  await page.locator('#bLang').click();
+  assert.equal(await page.locator('#homehow b').textContent(), 'Marginal no telemóvel');
+  assert.equal(await page.locator('#homeios svg').count(), 2);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the home screen line is not shown inside the installed app, which opens fullscreen', async () => {
+  const { page, context, errors } = await open();
+  const manifest = await page.evaluate(() => fetch('manifest.webmanifest').then((r) => r.json()));
+  /* Chrome cannot be told to pretend: answer as it does inside an app opened that way */
+  await context.addInitScript((mode) => {
+    const real = globalThis.matchMedia.bind(globalThis);
+    globalThis.matchMedia = (query) => (query.includes(`(display-mode: ${mode})`) ? { matches: true } : real(query));
+  }, manifest.display);
+  await page.reload();
+  await showing(page, 'title');
+  await page.locator('#bLang').click();
+  await page.locator('[data-t="how"]').first().click();
+  assert.equal(await page.locator('#homehow').isVisible(), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Enter closes How to play, as before the list was there', async () => {
+  const { page, context, errors } = await open();
+  await page.locator('[data-t="how"]').first().click();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#dHow').evaluate((d) => d.open), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the share button is there only when the release has it', async () => {
   const { page, context, errors } = await open();
   assert.equal(await page.locator('#bShare').evaluate((b) => b.hidden), !RELEASE.share);
