@@ -8,9 +8,10 @@ export function createTraffic({ G, S, W, r, say, feel, newId, box, respawn }) {
     hideT = 0;
   /* the middle of the crossing you are on, if you are on one */
   const crossingUnderfoot = () => (G.onRoad ? S.crossings.find((x) => Math.abs(G.x + W.ox - x) < TUNE.crossing) : undefined);
-  /* is there a parked car between you and a driver going this way? Only near the curb: further out, you are in plain view */
+  /* is there a parked car between you and a driver going this way? Only while you are stepping out from behind it:
+     once you are in the lane you are in plain view */
   const hidden = (x, dir) => {
-    if (W.height >= TUNE.seenOver || G.z >= TUNE.lane[0].z) return false;
+    if (W.height >= TUNE.seenOver || G.z >= TUNE.lane[0].z - CAR.hz) return false;
     const near = x + dir * TUNE.crossing,
       far = x - dir * (TUNE.crossing + TUNE.blind);
     return S.cars.some((q) => q.state === 'solid' && q.x + (q.hx || CAR.hx) > Math.min(near, far) && q.x - (q.hx || CAR.hx) < Math.max(near, far));
@@ -30,11 +31,15 @@ export function createTraffic({ G, S, W, r, say, feel, newId, box, respawn }) {
       const line = lineFor(c, dir, x);
       if (line >= 0 && c.stopsFor !== x) {
         if (hidden(x, dir)) {
-          if (!c.blind) say('unseen', { id: c.id });
-          c.blind = true;
+          if (!c.told) say('unseen', { id: c.id });
+          c.told = true;
+          /* when it last failed to see you, to say why if it hits you straight after */
+          c.blind = G.t;
         } else if (line >= c.now ** 2 / (2 * TUNE.brake)) {
           c.stopsFor = x;
           c.polite = true;
+          /* it saw you in time after all */
+          c.blind = null;
         }
       }
       /* once it has stopped, or begun to, it waits */
@@ -91,7 +96,8 @@ export function createTraffic({ G, S, W, r, say, feel, newId, box, respawn }) {
       if (G.onRoad && !G.lock && hideT <= 0 && c.now >= TUNE.harmless && hit(box(G.x, G.z), { x: c.x, z: c.z, hx: CAR.hx, hz: CAR.hz - 0.05 })) {
         hideT = 1.2;
         feel(-TUNE.hurt.traffic);
-        say('hit', { id: c.id, x: G.x, z: G.z });
+        const blind = x !== undefined && c.blind != null && G.t - c.blind < TUNE.lateSight;
+        say('hit', { id: c.id, x: G.x, z: G.z, blind });
         respawn();
       }
     }

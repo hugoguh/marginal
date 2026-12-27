@@ -48,7 +48,7 @@ export const createLines = ({ words, me, tell, recite, shout, first, onCliff }) 
     const key = words()[e.kind] ? e.kind : e.on;
     if (words()[key] && first(key, 2)) tell(words()[key][0]);
   },
-  hit: () => shout(words().hit[0]),
+  hit: (e) => shout(words()[e.blind ? 'hidhit' : 'hit'][0]),
   fall: () => shout(words().fall[0]),
   curb: () => first('curb', 3) && tell(words().curb[0]),
   honk: () => first('honk') && tell(words().honk[0]),

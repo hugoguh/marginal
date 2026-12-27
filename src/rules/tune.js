@@ -39,6 +39,8 @@ export const TUNE = {
      0: drivers always see you. Infinity: a parked car hides everybody */
   blind: 5,
   seenOver: 1.5,
+  /* a hit this soon after a driver could not see you, in seconds, is put down to the parked car */
+  lateSight: 1,
   /* good things in a row, each within so many seconds of the last one, score more and more */
   streak: { within: 9, points: 15 },
   /* seconds between cars: at least, and up to this much more */

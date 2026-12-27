@@ -548,9 +548,9 @@ function zebra(parked) {
   return S;
 }
 /* stand on the crossing, in the near lane, and watch cars come from far away for a while */
-function onTheZebra(who, parked, seconds = 12) {
+function onTheZebra(who, parked, seconds = 12, z = 1) {
   const G = create({ who, street: zebra(parked), untimed: true });
-  Object.assign(G, { x: 6, z: 1, onRoad: true });
+  Object.assign(G, { x: 6, z, onRoad: true });
   G.traffic.push({ id: 1, lane: 0, x: 36, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
   return { G, events: run(G, null, seconds) };
 }
@@ -572,7 +572,8 @@ test('cars stop for whoever is on a zebra crossing, queue there, and leave when 
 
 test('a parked car by the crossing hides the short ones from the driver, and nobody else', () => {
   for (const { id, body } of CHARACTERS) {
-    const { events } = onTheZebra(id, true);
+    /* just stepping out: the body is in the way of the car, the middle of it is not yet in the lane */
+    const { events } = onTheZebra(id, true, 12, 0.75);
     const low = body.height < TUNE.seenOver;
     assert.equal(count(events, 'hit') > 0, low, `${id}, ${body.height} m`);
     assert.equal(count(events, 'unseen') > 0, low, id);
@@ -789,4 +790,49 @@ test('the baskets outside the bakery are solid, and everybody still gets in', ()
       assert.ok(G.z - G.W.hz >= basket.z + basket.hz - 0.001, `${who} walked into the baskets, street ${seed}`);
       assert.ok(reachable(who, buildStreet(seed, 'bakery')).ok, `${who} cannot finish street ${seed}`);
     }
+});
+
+test('once in the lane you are seen, parked car or not', () => {
+  for (const { id } of CHARACTERS) assert.equal(count(onTheZebra(id, true, 12, 1).events, 'hit'), 0, id);
+});
+
+test('a hit says whether a parked car hid you', () => {
+  const hits = (parked) => onTheZebra('child', parked, 12, 0.75).events.filter((e) => e.t === 'hit');
+  assert.ok(hits(true).length && hits(true).every((e) => e.blind));
+  /* too close to brake, but in plain view */
+  const G = create({ who: 'child', street: zebra(false), untimed: true });
+  Object.assign(G, { x: 6, z: 1.75, onRoad: true });
+  G.traffic.push({ id: 1, lane: 0, x: 11, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
+  const seen = run(G, null, 3).filter((e) => e.t === 'hit');
+  assert.ok(seen.length && seen.every((e) => !e.blind));
+});
+
+test('a car that missed you once and then saw you is not excused by the parked car', () => {
+  const G = create({ who: 'child', street: zebra(true), untimed: true });
+  Object.assign(G, { x: 6, z: 0.5, onRoad: true });
+  G.traffic.push({ id: 1, lane: 0, x: 36, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false });
+  run(G, null, 0.2);
+  assert.ok(G.traffic[0].blind != null);
+  G.z = 1;
+  run(G, null, 0.1);
+  assert.equal(G.traffic[0].blind, null);
+});
+
+test('nor is a hit away from the crossing, or long after', () => {
+  for (const [x, wait] of [
+    [30, 0],
+    [6, TUNE.lateSight + 0.5],
+  ]) {
+    const G = create({ who: 'child', street: zebra(true), untimed: true });
+    Object.assign(G, { x: 6, z: 0.5, onRoad: true });
+    const car = { id: 1, lane: 0, x: 36, z: 1.75, v: 9.5, now: 9.5, style: 0, honked: false };
+    G.traffic.push(car);
+    run(G, null, 0.2);
+    /* in plain view from here on, with the car right on top of you */
+    Object.assign(G, { z: 1.75, t: G.t + wait });
+    Object.assign(G, { x });
+    car.x = x + 3;
+    const hits = run(G, null, 0.5).filter((e) => e.t === 'hit');
+    assert.ok(hits.length && !hits[0].blind, `at ${x}, after ${wait} s`);
+  }
 });
