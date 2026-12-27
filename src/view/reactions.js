@@ -216,7 +216,10 @@ export function createReactions(kit) {
       const t = traffic[id];
       if (t) bubble(say.honk, t.position.x, 2.4, t.position.z, 1.1, t);
     },
-    hit({ x, z }) {
+    hit({ x, z, blind }) {
+      /* shouted after you: it goes where you go, since the car and the place of the hit are soon out of view.
+         Your figure has not been moved back yet, so the bubble must follow it */
+      if (blind) bubble(say.noone, myPlace().x + 0.3, 2.3, myPlace().z, 2.2, me);
       jolt(0.5);
       puff(x, 0.8, z, 10, 3.5);
       const dx = x - myPlace().x,

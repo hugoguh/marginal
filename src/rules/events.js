@@ -29,7 +29,8 @@ export const EVENTS = {
   honk: ['id'],
   /* a parked car keeps this driver from seeing you on the crossing */
   unseen: ['id'],
-  hit: ['id', 'x', 'z'],
+  /* blind: this driver did not see you because of a parked car */
+  hit: ['id', 'x', 'z', 'blind'],
   fall: [],
   streak: ['n'],
   win: [],
