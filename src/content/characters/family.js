@@ -35,8 +35,9 @@ export function clawScene(p, x) {
     leo = { x: bank - 0.15, z: Math.min(wall + 0.75, Math.max(p.z, -1.27)) };
   return {
     cabinet: { x: cx, z, look: -Math.PI / 2 },
-    mia: { x: cx - 0.55, z, look: Math.PI / 2 },
-    orders: { x: cx + 0.55, z, look: -Math.PI / 2 },
+    joystick: { x: cx - 0.55, z, look: Math.PI / 2 },
+    /* behind the one at the joystick, away from the car: nobody stands further on than the cabinet */
+    orders: { x: cx - 1.1, z, look: Math.PI / 2 },
     wall,
     bank,
     leo,
@@ -260,11 +261,11 @@ export default {
       cabinet.visible = claw.visible = true;
       cabinet.position.set(at.cabinet.x, CURB, at.cabinet.z);
       cabinet.rotation.y = at.cabinet.look;
-      /* Mia has the joystick, Leo gives the orders */
-      stand(mia, at.mia.x, at.mia.z, at.mia.look);
-      arms(mia, -1.3);
-      stand(leo, at.orders.x, at.orders.z, at.orders.look);
-      leo.parts.armR.rotation.set(-2.7, 0, 0);
+      /* Leo has the joystick, Mia gives the orders: small in front, so that both are seen */
+      stand(leo, at.joystick.x, at.joystick.z, at.joystick.look);
+      arms(leo, -1.3);
+      stand(mia, at.orders.x, at.orders.z, at.orders.look);
+      mia.parts.armR.rotation.set(-2.7, 0, 0);
       mia.position.y = leo.position.y = ground;
       grip(0.35);
       bubble(say.left, p.x - 0.2, 2.7, p.z, 1.2);
