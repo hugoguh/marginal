@@ -38,7 +38,7 @@ test('the same number gives the same street, and another number another one', ()
 test('known streets have not changed by accident', () => {
   assert.deepEqual(
     [1, 2, 3].map((seed) => print(buildStreet(seed))),
-    ['9fd346ea1a02', 'fb67dbf44415', '22aeddcf95f2'],
+    ['d9e72d9050fe', 'e96402c93df1', '1df8facf5b6c'],
   );
 });
 

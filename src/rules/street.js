@@ -151,7 +151,11 @@ function hangWires(S, b) {
   const taken = (x) =>
     near(S.cars, x, 3.6) ||
     near(S.signs, x, 2.2) ||
-    near(S.posts, x, 2.7) ||
+    near(
+      S.posts.filter((q) => !PROPS[q.k].byWall),
+      x,
+      2.7,
+    ) ||
     near(S.doors, x, 1.6) ||
     near(S.ramps, x, 1.3) ||
     S.segs.some((q) => q.z > -2.5 && x > q.x0 - 1.6 && x < q.x1 + 1.6);

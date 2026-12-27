@@ -6,6 +6,7 @@ export const ERRANDS = {
     /* half on the sidewalk, right at the door: somebody else came for bread */
     door(b, x) {
       b.car(x - 1.2, -0.55, { tilt: true, kind: 'bread' });
+      b.prop('baskets', x - 5.7, -2.35);
     },
     building(kit, m, s, x, w) {
       const { T, scene, words, house, shop, plate } = kit;
@@ -19,7 +20,7 @@ export const ERRANDS = {
         z: -2.8,
       });
       shop(m, x, 6.8, '#c8553a', '#fff3dc', { frame: '#2b4a4c', in: '#fff0c0', door: '#2a6b52', aw: 1 });
-      /* loaves in the window, and baskets of long ones outside */
+      /* loaves in the window, seen from the street: the baskets outside are solid, so props.js draws them */
       const crust = ['#c98a3a', '#b9772e', '#d9a052'];
       for (let row = 0; row < 2; row++)
         for (let i = 0; i < 7; i++)
@@ -33,12 +34,6 @@ export const ERRANDS = {
             '#f0d29a',
             { e: 1 },
           );
-      for (let i = 0; i < 3; i++) {
-        const X = s.x0 + 0.5 + i * 0.5;
-        m.cyl(X, 0.4, -2.35, 0.2, 0.5, '#a8743c', { n: 10, r2: 0.24 });
-        for (let k = 0; k < 4; k++)
-          m.box(X - 0.12 + k * 0.08, 0.45, -2.4 + (k % 2) * 0.12, 0.07, 0.62 + (k % 3) * 0.08, 0.07, crust[k % 3], { rz: (k - 1.5) * 0.1 });
-      }
       const p = plate([words.shopSign.bakery], '#fff3dc', '#8a3a24', 3, { glow: 1, pad: 2, border: '#ffffff' });
       p.position.set(x, 3.32, -2.2);
       scene.add(p);

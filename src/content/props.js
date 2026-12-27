@@ -1,5 +1,6 @@
 /* Things that stand in the way. hx, hz: half length and half width in meters.
    belongs: it has a right to be here, so nobody points at it or calls about it.
+   byWall: it takes no room at the curb.
    draw(kit, m, p) adds boxes to the mesh m, with p.x and p.z as the place. */
 export const PROPS = {
   /* A traffic sign on a pole. */
@@ -32,6 +33,23 @@ export const PROPS = {
     hz: 0.17,
     draw(kit, m, p) {
       m.cyl(p.x, 0.45, p.z, 0.16, 0.6, '#d8433c').cyl(p.x, 0.8, p.z, 0.19, 0.14, '#d8433c').box(p.x, 0.5, p.z, 0.42, 0.13, 0.13, '#d8433c');
+    },
+  },
+  /* The bakery's baskets of long loaves, against its wall. */
+  baskets: {
+    belongs: true,
+    /* flat against the wall: a pole at the curb need not keep away */
+    byWall: true,
+    hx: 0.75,
+    hz: 0.24,
+    draw(kit, m, p) {
+      const crust = ['#c98a3a', '#b9772e', '#d9a052'];
+      for (let i = 0; i < 3; i++) {
+        const X = p.x + (i - 1) * 0.5;
+        m.cyl(X, 0.4, p.z, 0.2, 0.5, '#a8743c', { n: 10, r2: 0.24 });
+        for (let k = 0; k < 4; k++)
+          m.box(X - 0.12 + k * 0.08, 0.45, p.z - 0.05 + (k % 2) * 0.12, 0.07, 0.62 + (k % 3) * 0.08, 0.07, crust[k % 3], { rz: (k - 1.5) * 0.1 });
+      }
     },
   },
   /* A tree in a square hole. */
