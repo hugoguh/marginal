@@ -3,6 +3,8 @@ export default {
   id: 'santa',
   /* first in the list in December */
   season: 12,
+  /* Christmas is over after the 25th */
+  seasonEnds: 25,
   /* hx, hz: half length and half width in meters. ox: how far the shape reaches ahead. v: meters a second */
   body: { hx: 0.36, hz: 0.36, ox: 0, v: 2.6, height: 1.8 },
   /* seconds the power holds you still */

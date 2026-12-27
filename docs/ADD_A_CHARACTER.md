@@ -10,9 +10,9 @@
    - `draw(kit)`: clothes and hair. `person({...})` does most of it; its options are listed in `src/view/people.js`. Add boxes with `new MeshBuilder().box(x, y, z, width, height, depth, color)`, explained in `src/view/kit.js`. The figure may also carry `stride` (how fast the legs go), `seated: true` (no bouncing), and on `parts.armL` or `parts.armR` `fix: 1` (the arm stays where you put it) or `slow: 1` (a cane).
    - `power(kit, c, x, z0, say, turn)`: what happens to the car `c`, which stands at `x`, `z0`. `turn` counts from 0, for somebody with more than one power (see `elder.js`; then `after` is a list). Finish with it gone or flat.
    - `animate(me, { swing, moving, speed, dt, now, abyss })`, optional: anything else that moves while walking, like wheels or a dog. `abyss`: there is no road, only the drop. Whoever comes along uses `createFollower` from `src/view/follow.js`, as in `walker.js` and `family.js`.
-   - `season`, optional: a month from 1 to 12 in which this character comes first in the list.
+   - `season`, optional: a month from 1 to 12 in which this character comes first in the list. `seasonEnds`, optional: the last day of that month this still holds.
    - `leaveHouse(kit, half, say)`, optional: a special way out of a house, like Santa's chimney.
-3. **Add it to the list** in `src/content/characters/index.js`: one import, one name. And to `src/content/release.js`, so that players can choose it.
+3. **Add it to the list** in `src/content/characters/index.js`: one import, one name, before Santa, who stays last outside his season. And to `src/content/release.js`, so that players can choose it.
 4. **Add a portrait**, 56 × 56 pixels: `assets/who-nurse.png`.
 5. **Run `npm test`.** It says what is missing, and checks that the character can finish every street.
 

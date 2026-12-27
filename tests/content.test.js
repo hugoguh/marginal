@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHARACTERS } from '../src/content/characters/index.js';
+import { CHARACTERS, lineUp } from '../src/content/characters/index.js';
 import { RELEASE } from '../src/content/release.js';
 import { TITLES } from '../src/content/titles.js';
 import { ERRANDS } from '../src/content/errands.js';
@@ -206,4 +206,16 @@ test('what belongs on the sidewalk has its own words for a bump', () => {
 test('whoever is on wheels has their own answer to the garage question', () => {
   for (const { id, words } of CHARACTERS)
     for (const lang of Object.keys(LANGUAGES)) assert.equal(Boolean(words[lang].garage), ['chair', 'bike', 'parent'].includes(id), `${id} ${lang}`);
+});
+
+test('Santa comes first until Christmas, and last after it', () => {
+  const on = (month, day) => lineUp(CHARACTERS, new Date(2026, month - 1, day)).map((c) => c.id);
+  for (const day of [1, 24, 25]) assert.equal(on(12, day)[0], 'santa', `${day} December`);
+  for (const [month, day] of [
+    [12, 26],
+    [12, 31],
+    [1, 1],
+    [11, 30],
+  ])
+    assert.equal(on(month, day).at(-1), 'santa', `${day}/${month}`);
 });
