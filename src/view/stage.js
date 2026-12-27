@@ -62,7 +62,7 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
   let walkT = 0,
     edge = 0,
     ang = Math.PI / 2;
-  function pose(dt, sp, wob) {
+  function pose(dt, sp, wob, G) {
     const p = me.parts,
       mv = sp > 0.25;
     if (mv) walkT += dt * (me.stride || 3.3) * sp;
@@ -79,7 +79,8 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
     p.legR.rotation.x = -s;
     p.body.position.y = me.leg + Math.sin(state.now * 2.2) * 0.012 + (mv && !me.seated ? Math.abs(Math.cos(walkT)) * 0.04 : 0);
     /* whatever else this character moves: a dog, wheels, pedals */
-    if (kit.character.animate) kit.character.animate(me, { swing: s, moving: mv, speed: sp, dt, now: state.now, abyss: state.cliff });
+    if (kit.character.animate)
+      kit.character.animate(me, { swing: s, moving: mv, speed: sp, dt, now: state.now, abyss: state.cliff, world: G, curb: CURB });
   }
   const mark = new MeshBuilder()
     .box(0, 0, 0, 0.42, 0.42, 0.1, '#ffd23f', { e: 1, rz: 0.785 })
@@ -102,7 +103,7 @@ function createWorld(T, renderer, size, { street, who, words, lang, calm }) {
     me.position.set(G.x + off.x, gy + off.y, (G.inside ? 1.5 : G.z) + off.z);
     me.rotation.set(0, ang, off.rz + (G.gap < 1.4 && sp > 0.3 && !state.calm && !me.seated ? Math.sin(state.now * 5) * 0.05 : 0));
     me.visible = !state.gone && !G.inside;
-    if (me.visible) pose(dt, sp, G.gap < 2 * G.W.hz + 0.6 && !G.onRoad && sp > 0.2);
+    if (me.visible) pose(dt, sp, G.gap < 2 * G.W.hz + 0.6 && !G.onRoad && sp > 0.2, G);
     for (const c of G.traffic) {
       let m = traffic[c.id];
       if (!m) {

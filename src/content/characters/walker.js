@@ -1,9 +1,12 @@
 /* Comes with Biscuit, who does the work. */
+import { createFollower } from '../../view/follow.js';
+
 const DOG = { long: 0.62, wide: 0.14 }; /* from his middle to nose or tail, and to a side */
 const HAND = { x: -0.27, y: 1.0, z: 0.36 };
 
-/* Where the dog walks, seen from her: beside her, on the road side. When the road is an abyss and his paws would leave the
+/* Where the dog likes to walk, seen from her: beside her, on the road side. When the road is an abyss and his paws would leave the
    sidewalk, he drops back and walks behind her along the edge. On the plank he keeps close.
+   When something is there already, he falls in behind her (view/follow.js).
      z: her place across the street. ang: where she looks. Answer: x, z and his turn, from her point of view */
 export function dogSpot(z, ang, abyss) {
   const beside = { x: -0.62, z: 0.45, turn: 0 },
@@ -75,6 +78,7 @@ export default {
     D.position.set(-0.62, 0, 0.45);
     g.add(D);
     g.dog = D;
+    g.follow = createFollower({ ...DOG, her: this.body });
     /* the leash: one meter long, stretched and turned in animate */
     g.leash = new MeshBuilder().box(0, 0, 0.5, 0.02, 0.02, 1, '#d8433c').done();
     g.leash.position.set(HAND.x, HAND.y, HAND.z);
@@ -82,15 +86,29 @@ export default {
     g.add(g.leash);
     return g;
   },
-  /* called for every picture. swing: the legs, from -0.6 to 0.6 */
-  animate(me, { swing, moving, dt, now, abyss }) {
+  /* called for every picture. swing: the legs, from -0.6 to 0.6. world: the game, for what is in the way */
+  animate(me, { swing, moving, dt, now, abyss, world, curb }) {
     const D = me.dog,
-      to = dogSpot(me.position.z, me.rotation.y, abyss),
-      k = me.dogPlaced ? Math.min(1, dt * 8) : 1;
-    me.dogPlaced = true;
-    D.position.x += (to.x - D.position.x) * k;
-    D.position.z += (to.z - D.position.z) * k;
-    D.legs.forEach((leg, i) => (leg.rotation.x = moving ? (i === 0 || i === 3 ? 1 : -1) * swing * 1.1 : 0));
+      { x: hx, z: hz } = me.position,
+      ang = me.rotation.y,
+      liked = dogSpot(hz, ang, abyss),
+      s = Math.sin(ang),
+      c = Math.cos(ang);
+    /* on the plank there is only the plank */
+    let to = liked;
+    if (!(abyss && hz > 0)) {
+      const p = me.follow({ world, x: hx, z: hz, ang, liked, abyss, dt }),
+        dx = p.x - hx,
+        dz = p.z - hz;
+      to = { x: dx * c - dz * s, z: dx * s + dz * c, turn: p.turn - ang };
+    }
+    /* legs move when he does, also while she stands */
+    const trots = moving || Math.hypot(to.x - D.position.x, to.z - D.position.z) > 0.01;
+    D.position.x = to.x;
+    D.position.z = to.z;
+    /* his own paws on his own side of the curb */
+    D.position.y = abyss ? 0 : (hz + to.z * c - to.x * s > 0 ? 0 : curb) - (hz > 0 ? 0 : curb);
+    D.legs.forEach((leg, i) => (leg.rotation.x = trots ? (i === 0 || i === 3 ? 1 : -1) * (moving ? swing : Math.sin(now * 14) * 0.5) * 1.1 : 0));
     D.rotation.y = to.turn + Math.sin(now * 0.7) * (abyss ? 0.03 : 0.12);
     /* from her hand to his collar */
     const x = D.position.x + Math.sin(D.rotation.y) * 0.22 - HAND.x,
