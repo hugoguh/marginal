@@ -19,7 +19,7 @@ export function createBuildings(kit) {
   /* A house of width w and height h with its middle at x. Options, all of them optional:
      colors: trim (around windows and doors), plinth, frames, doorColor, doorPanels, cornice, corners, stains, shutters
      parts: chimney, balcony, lintels, mailbox, closed (some blinds down), oldTiles
-     doors: doorIndex (which opening is the door), doorsAt (a list of places), garageAt, flush (no step)
+     doors: doorIndex (which opening is the door), hatches (windows with a moving shutter), garageAt, flush (no step)
      z: the front. f: 1 faces the road from this side, -1 from the other. shop: leave the ground floor empty */
   function house(m, x, w, h, col, o = {}) {
     const z = o.z || -2.8,
@@ -74,6 +74,8 @@ export function createBuildings(kit) {
           );
       if (o.shutters && !o.closed)
         for (const s of [-1, 1]) {
+          /* no decoration shutter up against a window whose shutter moves */
+          if (y < 2 && (o.hatches || []).some((q) => (q - X) * s > 0 && Math.abs(q - X) < 1.7)) continue;
           m.box(X + s * 0.88, y - 0.04, Z(0.09), 0.5, H + 0.08, 0.09, o.shutters);
           for (let k = 1; k < H / 0.17; k++) m.box(X + s * 0.88, y + k * 0.17, Z(0.14), 0.38, 0.03, 0.02, '#1f4f3d');
         }
@@ -86,19 +88,28 @@ export function createBuildings(kit) {
       m.box(X + 0.36, 1.15, Z(0.2), 0.08, 0.08, 0.08, '#e2c25a');
       if (!o.flush) m.box(X, 0.12, Z(0.3), 1.3, 0.1, 0.5, '#5f6066');
     };
+    /* no door or window where a moving shutter goes; the front door moves along to the next free place */
+    const at = (i) => x - w / 2 + (w * (i + 0.5)) / n,
+      taken = (X) => (o.hatches || []).some((q) => Math.abs(q - X) < 1.2),
+      free = [...Array(n).keys()].map((k) => ((o.doorIndex ?? 0) + k) % n).find((i) => !taken(at(i)));
     for (let i = 0; i < n; i++) {
       const X = x - w / 2 + (w * (i + 0.5)) / n;
       if (!o.shop && !(o.garageAt !== undefined && Math.abs(o.garageAt - X) < 2.3)) {
-        if (o.doorsAt) {
-          if (o.doorsAt.every((q) => Math.abs(q - X) > 1.35)) win(X, 1.15, 1.45);
-        } else if (i === (o.doorIndex ?? 0)) door(X);
-        else win(X, 1.15, 1.45);
+        if (!taken(X)) {
+          if (i === free) door(X);
+          else win(X, 1.15, 1.45);
+        }
       }
       if (h > 5.2) {
         win(X, 3.75, 1.4);
       }
     }
-    if (o.doorsAt) for (const q of o.doorsAt) door(q);
+    /* a window one leaf wide, for the shutter that moves */
+    for (const q of o.hatches || []) {
+      m.box(q, 1.01, Z(0.05), 0.78, 1.79, 0.12, trim);
+      m.box(q, 0.95, Z(0.12), 0.92, 0.12, 0.28, trim);
+      m.box(q, 1.15, Z(0.1), 0.5, 1.45, 0.06, '#55657c');
+    }
     if (o.balcony) {
       const X = x - w / 2 + (w * ((n >> 1) + 0.5)) / n;
       m.box(X, 3.3, Z(0.42), 1.9, 0.13, 0.8, trim);

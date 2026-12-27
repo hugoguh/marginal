@@ -39,8 +39,6 @@ export default {
   title: 'Hoje foi',
   stats: { bills: 'Pinturas pagas por si' },
   savehow: 'Para guardar, prima a imagem sem largar ou clique com o botão direito.',
-  /* no "o" or "a": the judge is a woman and the elder a man */
-  news: { '0.5.3': 'O jogo agora diz quando foi um carro estacionado a esconder do condutor quem ia a passar.' },
   howto: [
     'Chegue a horas, e antes de perder a paciência.',
     'Passe por onde couber. Quando não cabe, resta a estrada, e a estrada tem trânsito.',

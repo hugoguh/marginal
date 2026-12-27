@@ -4,8 +4,8 @@
    version: the one in package.json. news: what players notice, newest first, three at most, listed in How to play.
    Each version needs a line under `news` in every language. */
 export const RELEASE = {
-  version: '0.6.0',
-  news: ['0.6.0', '0.5.5', '0.5.3'],
+  version: '0.6.1',
+  news: ['0.6.1', '0.6.0', '0.5.5'],
   characters: ['child', 'chair', 'pregnant', 'elder', 'parent', 'walker', 'judge', 'pilar', 'surfer', 'bike', 'family', 'santa'],
   errands: ['bakery'],
   share: false,

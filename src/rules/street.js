@@ -67,9 +67,6 @@ export function buildStreet(seed, goal = 'bakery', plan = null) {
     sign(x) {
       S.signs.push({ id: id++, x, ...SIGN, big: true, state: 'solid' });
     },
-    door(x) {
-      S.doors.push({ x, z: TUNE.wall, reach: 1.25, hx: 0.12, period: 4.4 + b.r() * 1.4, phase: b.r() * 4, open: 0 });
-    },
     pastry(x, z) {
       S.pastries.push({ id: id++, x, z, got: false });
     },
@@ -141,7 +138,21 @@ export function buildStreet(seed, goal = 'bakery', plan = null) {
   for (let x = 23; x < S.end - 20; x += 36) if (!S.crossings.some((c) => Math.abs(c - x) < 15)) S.crossings.push(x);
   hangWires(S, b);
   S.stone = placeStone(S, dice(seed * 101 + 5));
+  hangShutters(S);
   return S;
+}
+
+/* a window shutter wherever a parked car leaves a narrow way beside a house. `car`: which one */
+function hangShutters(S) {
+  const [low, high] = TUNE.shutter.gap;
+  for (const car of S.cars) {
+    if (car.turn) continue;
+    const half = car.hz || CAR.hz,
+      gap = car.z - half - TUNE.wall;
+    if (gap < low || gap > high) continue;
+    if (!S.segs.some((q) => q.k === 'house' && !q.garage && q.x0 < car.x - 1 && q.x1 > car.x + 1)) continue;
+    S.doors.push({ x: car.x, z: TUNE.wall, reach: TUNE.shutter.reach, hx: 0.12, car: car.id, open: 0, since: null, done: false });
+  }
 }
 
 /* overhead wires hang from poles that stand where they do the least harm */
@@ -155,7 +166,6 @@ function hangWires(S, b) {
       x,
       2.7,
     ) ||
-    near(S.doors, x, 1.6) ||
     near(S.ramps, x, 1.3) ||
     S.segs.some((q) => q.z > -2.5 && x > q.x0 - 1.6 && x < q.x1 + 1.6);
   for (let x = -10; x < S.end; x += 19)
@@ -174,9 +184,7 @@ function placeStone(S, r) {
   for (let x = 11; x < S.shopX - 14; x += 0.5)
     if (
       S.segs.every((q) => q.z < -2.5 || x < q.x0 - 2 || x > q.x1 + 2) &&
-      [S.cars, S.signs, S.posts, S.doors, S.pastries].every((list) =>
-        list.every((q) => Math.abs(q.x - x) > (q.hx || (list === S.cars ? CAR.hx : 0)) + 1.6),
-      ) &&
+      [S.cars, S.signs, S.posts, S.pastries].every((list) => list.every((q) => Math.abs(q.x - x) > (q.hx || (list === S.cars ? CAR.hx : 0)) + 1.6)) &&
       S.bays.every((q) => Math.abs(q.x - x) > 4)
     )
       free.push(x);

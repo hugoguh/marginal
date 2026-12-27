@@ -63,12 +63,10 @@ export const BLOCKS = {
     b.prop('tree', a + 9.1, -1.25);
     b.pastry(a + 7.8, -0.6);
   },
-  /* front doors that open outward */
+  /* a house front with nothing in the way */
   doors(b) {
     const a = b.x;
-    b.seg('house', 10).doors = true;
-    b.door(a + 2.6);
-    b.door(a + 7.2);
+    b.seg('house', 10);
     b.pastry(a + 5, -1.9);
   },
   /* a car with its nose out of the garage */
