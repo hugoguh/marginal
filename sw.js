@@ -80,6 +80,7 @@ const FILES = [
   'src/ui/screens.js',
   'src/ui/share.js',
   'src/ui/sound.js',
+  'src/view/follow.js',
   'src/view/billboards.js',
   'src/view/buildings.js',
   'src/view/effects.js',
