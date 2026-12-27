@@ -91,6 +91,7 @@ export default {
       'Another scratch. His insurance does not cover sidewalks. The bill is yours.',
     ],
     bollard: ['Posts, to keep the cars off. The car came in from the side.'],
+    baskets: ['The bread is fine. The baskets are staying put.'],
     crown: ['King number {n} is crowned.', 'Long may he park. King number {n}.', 'He rules from here to the lamppost.'],
     cousin: 'Your cousin moved it. Nine seconds, no engine.',
     cousinsign: 'Your cousin moved the sign. The council will notice in spring.',

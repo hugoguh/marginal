@@ -11,6 +11,7 @@ import { CHARACTERS } from '../src/content/characters/index.js';
 import { RELEASE } from '../src/content/release.js';
 import { TITLES } from '../src/content/titles.js';
 import { ERRANDS } from '../src/content/errands.js';
+import { PROPS } from '../src/content/props.js';
 import { CAMERAS } from '../src/content/cameras.js';
 import { EVENTS } from '../src/rules/events.js';
 import { TUNE } from '../src/rules/tune.js';
@@ -194,4 +195,10 @@ test('everything the game needs is saved for offline play', () => {
 
 test('every character says how tall they are', () => {
   for (const c of CHARACTERS) assert.ok(c.body.height > 0.8 && c.body.height < 2.2, `${c.id}: body.height in meters`);
+});
+
+/* without its own line, bumping into it is called a pole */
+test('what belongs on the sidewalk has its own words for a bump', () => {
+  for (const [kind, prop] of Object.entries(PROPS))
+    if (prop.belongs) for (const words of Object.values(LANGUAGES)) assert.ok(Array.isArray(words.say[kind]) && words.say[kind][0], kind);
 });

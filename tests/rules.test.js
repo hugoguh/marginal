@@ -775,3 +775,18 @@ test('the police tow for the wheelchair about 3 times as often', () => {
   }
   assert.ok(towed / N > 0.07 && towed / N < 0.12, `got ${towed / N}`);
 });
+
+test('the baskets outside the bakery are solid, and everybody still gets in', () => {
+  for (const seed of [1, 4, 7, 11])
+    for (const { id: who } of CHARACTERS) {
+      const S = buildStreet(seed, 'bakery'),
+        /* where they are drawn: by the wall, left of the door */
+        basket = { x: S.shopX - 5.7, z: -2.35, hz: 0.24 },
+        G = create({ who, street: S });
+      G.x = basket.x - G.W.ox;
+      G.z = -1.4;
+      run(G, { x: 0, z: -1 }, 2);
+      assert.ok(G.z - G.W.hz >= basket.z + basket.hz - 0.001, `${who} walked into the baskets, street ${seed}`);
+      assert.ok(reachable(who, buildStreet(seed, 'bakery')).ok, `${who} cannot finish street ${seed}`);
+    }
+});

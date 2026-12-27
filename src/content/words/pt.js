@@ -92,6 +92,7 @@ export default {
       'Outro risco. O seguro dele não cobre passeios. A conta é tua.',
     ],
     bollard: ['Pilaretes, para impedir os carros. O carro entrou pelo lado.'],
+    baskets: ['O pão está bem. Os cestos não saem dali.'],
     crown: ['Rei número {n} coroado.', 'Que estacione por muitos anos. Rei número {n}.', 'Reina daqui até ao poste.'],
     cousin: 'O teu primo tirou-o dali. Nove segundos, sem motor.',
     cousinsign: 'O teu primo levou o sinal. A câmara vai dar por isso na primavera.',
