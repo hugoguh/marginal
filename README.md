@@ -68,7 +68,7 @@ Most of the ideas were workshopped with the author's kids.
 
 ## Next
 
-A proper school run, with its own street: a drop-off zone, parents on the sidewalk and children climbing out of cars. A first sketch is in the code, switched off in `src/content/release.js`.
+A proper school run, with its own street: a drop-off zone, parents on the sidewalk and children climbing out of cars.
 
 After that, other places. Porto first, perhaps.
 

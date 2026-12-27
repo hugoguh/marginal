@@ -109,7 +109,7 @@ export function buildStreet(seed, goal = 'bakery', plan = null) {
     }
     return c;
   };
-  const stop = TUNE.length - 14 - (errand.room || 0);
+  const stop = TUNE.length - 14;
   for (let slot = 0; b.x < stop; slot++) {
     if (!order.length) order.push(...deal());
     b.r = dice(seed * 7919 + 101 * (slot + 1));
@@ -123,7 +123,6 @@ export function buildStreet(seed, goal = 'bakery', plan = null) {
     } else if (k < 0.8 || wide) b.seg(b.plain(), 3 + b.r() * 2.5);
   }
   b.r = shuffle;
-  if (errand.finale) errand.finale(b);
   b.seg(b.plain(), 4);
   const end = b.x;
   b.seg('shop', 8.4);
